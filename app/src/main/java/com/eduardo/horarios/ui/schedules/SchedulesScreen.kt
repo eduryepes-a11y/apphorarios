@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.CropFree
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Context
@@ -486,7 +487,7 @@ private fun ScheduleCard(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.share_qr_button)) },
-                        leadingIcon = { Icon(Icons.Default.QrCode2, null) },
+                        leadingIcon = { Icon(Icons.Rounded.CropFree, null) },
                         onClick = { menu = false; onShareQr() },
                     )
                     DropdownMenuItem(
