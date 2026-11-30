@@ -108,10 +108,9 @@ class HorariosWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = (context.applicationContext as HorariosApp).repository
-        val r = context.localized()
         val todayEpoch = LocalDate.now().toEpochDay()
         val initial = WidgetData.from(
-            r,
+            context.localized(),
             repo.getActiveSchedule(),
             repo.getActiveActivities(),
             repo.getOverrides(todayEpoch, todayEpoch),
@@ -121,7 +120,7 @@ class HorariosWidget : GlanceAppWidget() {
             repo.activeActivities,
             repo.overridesBetween(todayEpoch, todayEpoch),
             WidgetRefresher.tick,
-        ) { schedule, activities, overrides, _ -> WidgetData.from(r, schedule, activities, overrides) }
+        ) { schedule, activities, overrides, _ -> WidgetData.from(context.localized(), schedule, activities, overrides) }
 
         provideContent {
             val state by data.collectAsState(initial)
