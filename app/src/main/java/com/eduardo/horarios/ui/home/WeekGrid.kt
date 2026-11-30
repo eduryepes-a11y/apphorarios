@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 
 private val HOUR_HEIGHT = 56.dp
 private val AXIS_WIDTH = 36.dp
@@ -77,6 +78,7 @@ fun WeekGrid(
     var dragging by remember { mutableStateOf<PlannedActivity?>(null) }
     var dragOffsetY by remember { mutableStateOf(0f) }
     var dragOffsetX by remember { mutableStateOf(0f) }
+    var colWidthPx by remember { mutableStateOf(1f) }
 
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -161,11 +163,15 @@ fun WeekGrid(
                                 val minutesDelta = (dragOffsetY / pxPerMinute).toInt()
                                 val snap = ((a.start + minutesDelta) / 5) * 5
                                 val newStart = snap.coerceIn(0, 24 * 60 - (a.end - a.start))
-                                onActivityMoved(a, newStart, d)
+                                
+                                val dayDelta = (dragOffsetX / colWidthPx).roundToInt()
+                                val newDay = (d + dayDelta).coerceIn(0, 6)
+                                onActivityMoved(a, newStart, newDay)
                             }
                             dragging = null
                         },
                         canDrag = onActivityMoved != null,
+                        onMeasuredWidth = { if (d == 0) colWidthPx = it },
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -193,6 +199,7 @@ private fun DayColumn(
     onDrag: (Float, Float) -> Unit,
     onDragEnd: (PlannedActivity) -> Unit,
     canDrag: Boolean,
+    onMeasuredWidth: (Float) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val lanes = remember(activities) { assignLanes(activities) }
@@ -211,6 +218,7 @@ private fun DayColumn(
             },
     ) {
         val colWidth = maxWidth
+        onMeasuredWidth(colWidth.value * LocalDensity.current.density)
         activities.forEach { a ->
             val (lane, count) = lanes[a.activity.id] ?: (0 to 1)
             val isDragging = dragging?.activity?.id == a.activity.id

@@ -139,9 +139,9 @@ fun WeekScreen(
                                 DaySelection.select(state.weekStart.plusDays(d.toLong()))
                                 onOpenDay()
                             },
-                            onActivityMoved = { planned, newStart, _ ->
+                            onActivityMoved = { planned, newStart, newDayIndex ->
                                 scope.launch {
-                                    vm.moveActivity(planned.activity, newStart)
+                                    vm.moveActivity(planned, newStart, newDayIndex, state.weekStart)
                                 }
                             },
                         )

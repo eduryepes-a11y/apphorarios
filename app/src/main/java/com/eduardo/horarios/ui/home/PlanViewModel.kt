@@ -137,13 +137,32 @@ class PlanViewModel(private val repo: HorariosRepository) : ViewModel() {
         viewModelScope.launch { repo.resetShifts(date.toEpochDay()) }
     }
 
-    /** Mueve una actividad a un nuevo horario (drag & drop). */
-    suspend fun moveActivity(activity: com.eduardo.horarios.data.ActivityEntity, newStartMinute: Int) {
+    /** Mueve una actividad a un nuevo horario y/o día (drag & drop). */
+    suspend fun moveActivity(
+        planned: com.eduardo.horarios.data.PlannedActivity,
+        newStartMinute: Int,
+        newDayIndex: Int,
+        weekStart: java.time.LocalDate,
+    ) {
+        val activity = planned.activity
         val duration = activity.endMinute - activity.startMinute
-        val updated = activity.copy(
+        val oldDayIndex = planned.date.dayOfWeek.value - 1
+        var updated = activity.copy(
             startMinute = newStartMinute,
             endMinute = (newStartMinute + duration).coerceAtMost(24 * 60),
         )
+        // Si cambió de día, actualizar daysMask o onDate
+        if (newDayIndex != oldDayIndex) {
+            if (activity.onDate != null) {
+                // Actividad de un solo día: mover la fecha
+                val newDate = weekStart.plusDays(newDayIndex.toLong())
+                updated = updated.copy(onDate = newDate.toEpochDay())
+            } else {
+                // Actividad semanal: quitar día viejo, poner nuevo
+                val mask = (activity.daysMask and (1 shl oldDayIndex).inv()) or (1 shl newDayIndex)
+                updated = updated.copy(daysMask = mask)
+            }
+        }
         repo.saveActivity(updated)
     }
     fun refreshAlarms(app: HorariosApp) {
