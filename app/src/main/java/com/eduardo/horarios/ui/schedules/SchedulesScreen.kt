@@ -486,7 +486,7 @@ private fun ScheduleCard(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.share_qr_button)) },
-                        leadingIcon = { Icon(Icons.Rounded.QrCode, null) },
+                        leadingIcon = { Icon(Icons.Default.QrCode2, null) },
                         onClick = { menu = false; onShareQr() },
                     )
                     DropdownMenuItem(

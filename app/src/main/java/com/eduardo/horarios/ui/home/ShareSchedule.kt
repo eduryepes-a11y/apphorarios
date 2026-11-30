@@ -40,7 +40,7 @@ object ShareSchedule {
         context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_schedule)))
     }
 
-    private fun saveCapture(context: Context, graphicsLayer: GraphicsLayer): File? = runCatching {
+    private suspend fun saveCapture(context: Context, graphicsLayer: GraphicsLayer): File? = runCatching {
         val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
         val dir = File(context.cacheDir, "shared")
         dir.mkdirs()

@@ -27,8 +27,8 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.width
-import androidx.glance.layout.defaultWeight
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -226,7 +226,7 @@ private fun WidgetContent(d: WidgetData) {
 }
 
 @Composable
-private fun TodayContent(d: WidgetData, open: androidx.glance.action.Action) {
+private fun ColumnScope.TodayContent(d: WidgetData, open: androidx.glance.action.Action) {
     if (d.todayActs.isEmpty()) {
         EmptyDayContent(d.emptyText, open)
     } else {
@@ -241,7 +241,7 @@ private fun TodayContent(d: WidgetData, open: androidx.glance.action.Action) {
 }
 
 @Composable
-private fun TodayTomorrowContent(d: WidgetData, open: androidx.glance.action.Action) {
+private fun ColumnScope.TodayTomorrowContent(d: WidgetData, open: androidx.glance.action.Action) {
     LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
         // Hoy
         if (d.todayActs.isEmpty()) {
@@ -286,7 +286,7 @@ private fun TodayTomorrowContent(d: WidgetData, open: androidx.glance.action.Act
 }
 
 @Composable
-private fun WeekContent(d: WidgetData, open: androidx.glance.action.Action) {
+private fun ColumnScope.WeekContent(d: WidgetData, open: androidx.glance.action.Action) {
     LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
         for ((i, pair) in d.weekDays.withIndex()) {
             val (dayName, acts) = pair
@@ -324,7 +324,7 @@ private fun WeekContent(d: WidgetData, open: androidx.glance.action.Action) {
 }
 
 @Composable
-private fun EmptyDayContent(text: String, open: androidx.glance.action.Action) {
+private fun ColumnScope.EmptyDayContent(text: String, open: androidx.glance.action.Action) {
     Column(
         modifier = GlanceModifier.fillMaxWidth().defaultWeight().clickable(open),
         horizontalAlignment = Alignment.CenterHorizontally,

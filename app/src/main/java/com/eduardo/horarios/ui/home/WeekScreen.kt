@@ -127,7 +127,7 @@ fun WeekScreen(
                     androidx.compose.foundation.layout.Box(
                         modifier = Modifier.drawWithContent {
                             graphicsLayer.record { this@drawWithContent.drawContent() }
-                            drawLayer(graphicsLayer)
+                            drawContent()
                         },
                     ) {
                         WeekGrid(
