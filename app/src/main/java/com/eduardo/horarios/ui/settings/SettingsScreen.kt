@@ -158,7 +158,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenNotifications: () -> Unit) {
                         val fromEpoch = from.toEpochDay()
                         val toEpoch = to.toEpochDay()
                         val overrides = app.repository.getOverrides(fromEpoch, toEpoch)
-                        val ics = IcsExporter.export(from, to, activities, overrides, schedule.title)
+                        val ics = IcsExporter.export(from, to, activities, overrides, schedule.name)
                         context.contentResolver.openOutputStream(uri)?.use { it.write(ics.toByteArray()) }
                         true
                     } else false

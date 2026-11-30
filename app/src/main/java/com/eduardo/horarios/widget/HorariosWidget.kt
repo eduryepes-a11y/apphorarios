@@ -28,6 +28,7 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
+import androidx.glance.layout.defaultWeight
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -51,7 +52,7 @@ import com.eduardo.horarios.todayIndex
 import com.eduardo.horarios.ui.theme.paletteColor
 import kotlinx.coroutines.flow.combine
 import androidx.datastore.preferences.core.Preferences
-import androidx.glance.action.actionRunCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.currentState
 import androidx.glance.color.ColorProvider as DayNightColor
 
