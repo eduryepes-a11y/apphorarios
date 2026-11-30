@@ -1,4 +1,5 @@
 [versions]
+zxing = "3.5.3"
 agp = "8.10.1"
 kotlin = "2.1.0"
 ksp = "2.1.0-1.0.29"
@@ -12,6 +13,7 @@ glance = "1.1.1"
 appcompat = "1.7.0"
 
 [libraries]
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }

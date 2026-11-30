@@ -163,9 +163,20 @@ fun StatsScreen(
                 )
             }
 
+            // ---------- Racha diaria ----------
+            if (state.anyTracked && result.dailyStreak > 0) {
+                StreakCard(result.dailyStreak)
+            }
+
             // ---------- Tu semana en horas (no hace falta marcar nada) ----------
             SectionLabel(stringResource(R.string.stats_week_hours), Modifier.padding(top = 4.dp))
             WeekHoursCard(result.weekHours)
+
+            // ---------- Comparativa semanal ----------
+            if (result.weekHours.previousItems.isNotEmpty()) {
+                SectionLabel(stringResource(R.string.stats_week_comparison), Modifier.padding(top = 4.dp))
+                WeekComparisonCard(result.weekHours)
+            }
 
             // ---------- Periodo ----------
             Surface(
@@ -590,6 +601,135 @@ private fun HabitRow(h: HabitStat) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+// ------------------------------------------------------------------
+// Racha diaria
+// ------------------------------------------------------------------
+
+@Composable
+private fun StreakCard(streak: Int) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("🔥", fontSize = 36.sp)
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(
+                    pluralStringResource(R.plurals.stats_streak_days, streak, streak),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Text(
+                    stringResource(R.string.stats_daily_streak),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                )
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------
+// Comparativa semanal
+// ------------------------------------------------------------------
+
+@Composable
+private fun WeekComparisonCard(w: WeekHours) {
+    val context = LocalContext.current
+    // Merge both weeks' items by key (title+emoji)
+    val allKeys = (w.items.map { it.title to it.emoji } + w.previousItems.map { it.title to it.emoji }).distinct()
+    Card {
+        // Header row
+        Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.weight(1f))
+            Text(
+                stringResource(R.string.stats_this_week),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width(70.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                stringResource(R.string.stats_last_week),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width(70.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                stringResource(R.string.stats_week_diff),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width(56.dp),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+
+        val currentMap = w.items.associateBy { it.title to it.emoji }
+        val prevMap = w.previousItems.associateBy { it.title to it.emoji }
+
+        allKeys.take(8).forEach { key ->
+            val cur = currentMap[key]
+            val prev = prevMap[key]
+            val emoji = cur?.emoji ?: prev?.emoji ?: ""
+            val title = cur?.title ?: prev?.title ?: ""
+            val curMin = cur?.minutes ?: 0
+            val prevMin = prev?.minutes ?: 0
+            val diff = curMin - prevMin
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "$emoji $title",
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    durationLabel(context, curMin),
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.width(70.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    durationLabel(context, prevMin),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.width(70.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    when {
+                        diff > 0 -> "+${durationLabel(context, diff)}"
+                        diff < 0 -> "-${durationLabel(context, abs(diff))}"
+                        else -> "="
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = when {
+                        diff > 0 -> MaterialTheme.colorScheme.primary
+                        diff < 0 -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.width(56.dp),
+                )
+            }
         }
     }
 }

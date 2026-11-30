@@ -83,6 +83,7 @@ import com.eduardo.horarios.data.AutoBackupFiles
 import com.eduardo.horarios.longDate
 import java.io.File
 import java.time.LocalDate
+import com.eduardo.horarios.data.IcsExporter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.rounded.Build
 import com.eduardo.horarios.R
@@ -141,6 +142,36 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenNotifications: () -> Unit) {
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) ImportController.pending.value = uri
+    }
+
+    val icsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/calendar")
+    ) { uri ->
+        if (uri != null) {
+            app.appScope.launch {
+                val ok = try {
+                    val schedule = app.repository.getActiveSchedule()
+                    val activities = app.repository.getActiveActivities()
+                    if (schedule != null && activities.isNotEmpty()) {
+                        val from = LocalDate.now()
+                        val to = from.plusWeeks(4)
+                        val fromEpoch = from.toEpochDay()
+                        val toEpoch = to.toEpochDay()
+                        val overrides = app.repository.getOverrides(fromEpoch, toEpoch)
+                        val ics = IcsExporter.export(from, to, activities, overrides, schedule.title)
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(ics.toByteArray()) }
+                        true
+                    } else false
+                } catch (_: Exception) { false }
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        context,
+                        context.getString(if (ok) R.string.export_ics_saved else R.string.export_ics_error),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
     }
 
     Scaffold(
@@ -305,6 +336,31 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenNotifications: () -> Unit) {
             }
 
             AutoBackupSection(isPro)
+
+            // ---------- Exportar a calendario (.ics) — solo Pro ----------
+            SectionLabel(stringResource(R.string.export_ics_title), Modifier.padding(top = 8.dp))
+            SettingsCard {
+                Text(stringResource(R.string.export_ics_title), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(R.string.export_ics_text),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = {
+                        if (isPro) {
+                            icsLauncher.launch("horaria.ics")
+                        } else {
+                            Paywall.show(PaywallReason.GENERAL)
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(if (isPro) R.string.export_ics_button else R.string.export_ics_pro))
+                }
+            }
 
             // ---------- Avisos (lo que usa todo el mundo) ----------
             SectionLabel(stringResource(R.string.notifications_title), Modifier.padding(top = 8.dp))

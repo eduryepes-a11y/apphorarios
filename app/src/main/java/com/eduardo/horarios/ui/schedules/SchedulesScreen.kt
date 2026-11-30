@@ -55,6 +55,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.eduardo.horarios.R
 import com.eduardo.horarios.ui.backup.BackupIO
+import com.eduardo.horarios.ui.home.ShareQrSheet
 import com.eduardo.horarios.ui.backup.ImportController
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -79,6 +80,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -143,6 +145,7 @@ class SchedulesViewModel(private val repo: HorariosRepository) : ViewModel() {
     fun createFromTemplate(t: ScheduleTemplate, onDone: (Boolean) -> Unit) =
         viewModelScope.launch { onDone(repo.createFromTemplate(t, activate = false) != null) }
     fun setAutoRange(s: ScheduleEntity, from: Long?, to: Long?) = viewModelScope.launch { repo.setAutoRange(s.id, from, to) }
+    suspend fun exportSchedule(s: ScheduleEntity): com.eduardo.horarios.data.ScheduleExport = repo.exportSchedule(s, withDone = false)
     fun share(context: Context, s: ScheduleEntity) = viewModelScope.launch { BackupIO.shareSchedule(context, repo, s) }
 
     companion object {
@@ -175,6 +178,7 @@ fun SchedulesScreen(
     var choosingTemplate by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<ScheduleEntity?>(null) }
     var dating by remember { mutableStateOf<ScheduleEntity?>(null) }
+    var sharingQr by remember { mutableStateOf<ScheduleEntity?>(null) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -247,6 +251,7 @@ fun SchedulesScreen(
                     onEdit = { editing = s },
                     onDuplicate = { if (state.free.canCreate) vm.duplicate(s) else Paywall.show(PaywallReason.SCHEDULES) },
                     onShare = { vm.share(context, s) },
+                    onShareQr = { sharingQr = s },
                     onDates = { if (state.free.isPro) dating = s else Paywall.show(PaywallReason.AUTO_DATES) },
                     onDelete = { deleting = s },
                     modifier = Modifier.animateItem(),
@@ -255,7 +260,21 @@ fun SchedulesScreen(
         }
     }
 
-    if (choosingTemplate) {
+    sharingQr?.let { s ->
+        val exportState = remember(s) { mutableStateOf<com.eduardo.horarios.data.ScheduleExport?>(null) }
+        LaunchedEffect(s) {
+            exportState.value = vm.exportSchedule(s)
+        }
+        exportState.value?.let { export ->
+            ShareQrSheet(
+                scheduleExport = export,
+                onShareJson = { sharingQr = null; vm.share(context, s) },
+                onDismiss = { sharingQr = null },
+            )
+        }
+    }
+
+        if (choosingTemplate) {
         ModalBottomSheet(
             onDismissRequest = { choosingTemplate = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -359,6 +378,7 @@ private fun ScheduleCard(
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
     onShare: () -> Unit,
+    onShareQr: () -> Unit,
     onDates: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -463,6 +483,11 @@ private fun ScheduleCard(
                         text = { Text(stringResource(R.string.share)) },
                         leadingIcon = { Icon(Icons.Rounded.Share, null) },
                         onClick = { menu = false; onShare() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.share_qr_button)) },
+                        leadingIcon = { Icon(Icons.Rounded.QrCode2, null) },
+                        onClick = { menu = false; onShareQr() },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.auto_dates_menu)) },

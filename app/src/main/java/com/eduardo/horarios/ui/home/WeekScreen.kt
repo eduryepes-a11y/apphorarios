@@ -36,6 +36,13 @@ import com.eduardo.horarios.R
 import com.eduardo.horarios.data.PlannedActivity
 import com.eduardo.horarios.durationLabel
 import com.eduardo.horarios.ui.theme.DefaultStatusBarIcons
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.material3.IconButton
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** Pestaña Semana: cuadrícula L–D con las horas. */
@@ -52,6 +59,8 @@ fun WeekScreen(
     val nowMinute = rememberNowMinute()
     val today = LocalDate.now()
     var sheetFor by remember { mutableStateOf<PlannedActivity?>(null) }
+    val graphicsLayer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
 
     val days = remember(state.activities, state.overrides, state.weekStart) {
         (0..6).map { d -> state.plan(state.weekStart.plusDays(d.toLong())).filter { !it.skipped } }
@@ -115,16 +124,28 @@ fun WeekScreen(
                 }
             } else {
                 item {
-                    WeekGrid(
-                        days = days,
-                        today = todayIndex,
-                        nowMinute = nowMinute,
-                        onActivityClick = { sheetFor = it },
-                        onDayClick = { d ->
-                            DaySelection.select(state.weekStart.plusDays(d.toLong()))
-                            onOpenDay()
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.drawWithContent {
+                            graphicsLayer.record { this@drawWithContent.drawContent() }
+                            drawLayer(graphicsLayer)
                         },
-                    )
+                    ) {
+                        WeekGrid(
+                            days = days,
+                            today = todayIndex,
+                            nowMinute = nowMinute,
+                            onActivityClick = { sheetFor = it },
+                            onDayClick = { d ->
+                                DaySelection.select(state.weekStart.plusDays(d.toLong()))
+                                onOpenDay()
+                            },
+                            onActivityMoved = { planned, newStart, _ ->
+                                scope.launch {
+                                    vm.moveActivity(planned.activity, newStart)
+                                }
+                            },
+                        )
+                    }
                 }
                 item {
                     Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +153,18 @@ fun WeekScreen(
                             stringResource(R.string.week_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
                         )
+                        IconButton(onClick = {
+                            val s = state.schedule ?: return@IconButton
+                            scope.launch { ShareSchedule.share(context, graphicsLayer, s.name, s.emoji) }
+                        }) {
+                            Icon(
+                                Icons.Rounded.Share,
+                                contentDescription = stringResource(R.string.share_schedule),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                 }

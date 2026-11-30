@@ -137,6 +137,15 @@ class PlanViewModel(private val repo: HorariosRepository) : ViewModel() {
         viewModelScope.launch { repo.resetShifts(date.toEpochDay()) }
     }
 
+    /** Mueve una actividad a un nuevo horario (drag & drop). */
+    suspend fun moveActivity(activity: com.eduardo.horarios.data.ActivityEntity, newStartMinute: Int) {
+        val duration = activity.endMinute - activity.startMinute
+        val updated = activity.copy(
+            startMinute = newStartMinute,
+            endMinute = (newStartMinute + duration).coerceAtMost(24 * 60),
+        )
+        repo.saveActivity(updated)
+    }
     fun refreshAlarms(app: HorariosApp) {
         viewModelScope.launch { app.scheduler.rescheduleAll() }
     }

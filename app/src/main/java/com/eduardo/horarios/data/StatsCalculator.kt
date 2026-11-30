@@ -9,7 +9,7 @@ import kotlin.math.max
 data class HoursItem(val title: String, val emoji: String, val colorIndex: Int, val minutes: Int)
 
 /** «Tu semana en horas»: total de esta semana, el de la anterior y el reparto. */
-data class WeekHours(val totalMinutes: Int, val previousMinutes: Int, val items: List<HoursItem>) {
+data class WeekHours(val totalMinutes: Int, val previousMinutes: Int, val items: List<HoursItem>, val previousItems: List<HoursItem> = emptyList()) {
     val deltaMinutes: Int get() = totalMinutes - previousMinutes
 }
 
@@ -35,6 +35,7 @@ data class HabitStat(
 )
 
 data class StatsResult(
+    val dailyStreak: Int,
     val periodDays: Int,
     val planned: Int,
     val done: Int,
@@ -69,9 +70,7 @@ object StatsCalculator {
 
     fun weekHours(monday: LocalDate, acts: List<ActivityEntity>, overrides: List<OverrideEntity>): WeekHours {
         fun week(start: LocalDate) = (0L..6L).flatMap { dayMinutes(start.plusDays(it), acts, overrides) }
-        val current = week(monday)
-        val previous = week(monday.minusWeeks(1))
-        val items = current
+        fun toItems(planned: List<PlannedActivity>) = planned
             .groupBy { key(it.activity) }
             .values
             .map { group ->
@@ -79,10 +78,13 @@ object StatsCalculator {
                 HoursItem(a.title, a.emoji, a.colorIndex, group.sumOf { it.end - it.start })
             }
             .sortedByDescending { it.minutes }
+        val current = week(monday)
+        val previous = week(monday.minusWeeks(1))
         return WeekHours(
             totalMinutes = current.sumOf { it.end - it.start },
             previousMinutes = previous.sumOf { it.end - it.start },
-            items = items,
+            items = toItems(current),
+            previousItems = toItems(previous),
         )
     }
 
@@ -197,7 +199,24 @@ object StatsCalculator {
             .filter { it.weekPlanned > 0 || it.plannedPeriod > 0 }
             .sortedWith(compareByDescending<HabitStat> { it.streakWeeks }.thenByDescending { it.weekPlanned })
 
+        // Racha diaria: días consecutivos (hacia atrás desde ayer) completando todo lo que tocaba
+        var dailyStreak = 0
+        var streakDay = today.minusDays(1) // ayer; hoy no cuenta porque aún no ha terminado
+        while (true) {
+            val dayPlan = startedOn(streakDay)
+            if (dayPlan.isEmpty()) { streakDay = streakDay.minusDays(1); continue } // día sin hábitos no rompe
+            if (dayPlan.all { isDone(it) }) {
+                dailyStreak++
+                streakDay = streakDay.minusDays(1)
+                if (dailyStreak > 365) break // seguridad
+            } else break
+        }
+        // Si hoy ya has completado todo lo que toca hasta ahora, suma hoy también
+        val todayPlan = startedOn(today)
+        if (todayPlan.isNotEmpty() && todayPlan.all { isDone(it) }) dailyStreak++
+
         return StatsResult(
+            dailyStreak = dailyStreak,
             periodDays = periodDays,
             planned = planned,
             done = done,

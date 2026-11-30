@@ -337,6 +337,18 @@
     <string name="stats_day_future">%1$s: aún no ha llegado</string>
     <string name="stats_less">Menos</string>
     <string name="stats_more">Más</string>
+    <string name="stats_daily_streak">Racha diaria</string>
+    <plurals name="stats_streak_days">
+        <item quantity="one">🔥 %d día seguido</item>
+        <item quantity="many">🔥 %d días seguidos</item>
+        <item quantity="other">🔥 %d días seguidos</item>
+    </plurals>
+    <string name="stats_streak_zero">Completa todos los hábitos del día para empezar tu racha</string>
+    <string name="stats_streak_today_done">¡Hoy ya está hecho! 💪</string>
+    <string name="stats_week_comparison">Comparativa semanal</string>
+    <string name="stats_this_week">Esta semana</string>
+    <string name="stats_last_week">Semana anterior</string>
+    <string name="stats_week_diff">Diferencia</string>
     <string name="stats_habits">Tus hábitos</string>
     <string name="stats_habit_week">Esta semana: %1$d de %2$d</string>
     <string name="stats_export">Exportar a CSV</string>
@@ -510,4 +522,24 @@
         <item quantity="many">%d días con retraso</item>
         <item quantity="other">%d días con retraso</item>
     </plurals>
+    <string name="share_schedule">Compartir horario</string>
+    <string name="share_error">No se pudo crear la imagen</string>
+    <!-- Exportar a calendario (.ics) -->
+    <string name="export_ics_title">Exportar a calendario</string>
+    <string name="export_ics_text">Exporta tus actividades como archivo .ics para Google Calendar, Outlook u otros calendarios.</string>
+    <string name="export_ics_button">Exportar .ics</string>
+    <string name="export_ics_pro">Exportar .ics 🔒</string>
+    <string name="export_ics_saved">Calendario exportado</string>
+    <string name="export_ics_error">Error al exportar</string>
+    <string name="export_ics_no_schedule">No hay horario activo</string>
+    <!-- Widget configurable -->
+    <string name="widget_mode_today">Hoy</string>
+    <string name="widget_mode_today_tomorrow">Hoy + Mañana</string>
+    <string name="widget_mode_week">Semana</string>
+    <!-- Compartir con QR -->
+    <string name="share_qr_title">Compartir horario</string>
+    <string name="share_qr_text">Otro usuario de Horaria puede escanear este código para importar tu horario.</string>
+    <string name="share_qr_too_large">El horario es demasiado grande para un QR. Compártelo como archivo.</string>
+    <string name="share_qr_as_file">Compartir como archivo</string>
+    <string name="share_qr_button">QR</string>
 </resources>

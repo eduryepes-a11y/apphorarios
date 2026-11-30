@@ -40,6 +40,13 @@ import com.eduardo.horarios.data.PlannedActivity
 import com.eduardo.horarios.hasDay
 import com.eduardo.horarios.hm
 import com.eduardo.horarios.ui.theme.paletteColor
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
 
 private val HOUR_HEIGHT = 56.dp
 private val AXIS_WIDTH = 36.dp
@@ -55,6 +62,7 @@ fun WeekGrid(
     nowMinute: Int,
     onActivityClick: (PlannedActivity) -> Unit,
     onDayClick: (Int) -> Unit,
+    onActivityMoved: ((PlannedActivity, newStartMinute: Int, newDayIndex: Int) -> Unit)? = null,
 ) {
     val all = days.flatten()
     val startHour = all.minOfOrNull { it.start / 60 }?.coerceAtMost(8) ?: 8
@@ -63,6 +71,12 @@ fun WeekGrid(
     val hours = endHour - startHour
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val todayTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)
+
+    val density = LocalDensity.current.density
+    // Estado del drag & drop
+    var dragging by remember { mutableStateOf<PlannedActivity?>(null) }
+    var dragOffsetY by remember { mutableStateOf(0f) }
+    var dragOffsetX by remember { mutableStateOf(0f) }
 
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -128,6 +142,7 @@ fun WeekGrid(
                 for (d in 0..6) {
                     DayColumn(
                         activities = days[d],
+                        dayIndex = d,
                         startHour = startHour,
                         hours = hours,
                         isToday = d == today,
@@ -135,6 +150,22 @@ fun WeekGrid(
                         lineColor = lineColor,
                         todayTint = todayTint,
                         onActivityClick = onActivityClick,
+                        dragging = dragging,
+                        dragOffsetY = dragOffsetY,
+                        onDragStart = { a -> dragging = a; dragOffsetY = 0f; dragOffsetX = 0f },
+                        onDrag = { dy, dx -> dragOffsetY += dy; dragOffsetX += dx },
+                        onDragEnd = { a ->
+                            if (onActivityMoved != null && dragging != null) {
+                                // dragOffsetY en px; HOUR_HEIGHT en dp × density = px por hora
+                                val pxPerMinute = HOUR_HEIGHT.value * density / 60f
+                                val minutesDelta = (dragOffsetY / pxPerMinute).toInt()
+                                val snap = ((a.start + minutesDelta) / 5) * 5
+                                val newStart = snap.coerceIn(0, 24 * 60 - (a.end - a.start))
+                                onActivityMoved(a, newStart, d)
+                            }
+                            dragging = null
+                        },
+                        canDrag = onActivityMoved != null,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -148,6 +179,7 @@ fun WeekGrid(
 @Composable
 private fun DayColumn(
     activities: List<PlannedActivity>,
+    dayIndex: Int,
     startHour: Int,
     hours: Int,
     isToday: Boolean,
@@ -155,6 +187,12 @@ private fun DayColumn(
     lineColor: Color,
     todayTint: Color,
     onActivityClick: (PlannedActivity) -> Unit,
+    dragging: PlannedActivity?,
+    dragOffsetY: Float,
+    onDragStart: (PlannedActivity) -> Unit,
+    onDrag: (Float, Float) -> Unit,
+    onDragEnd: (PlannedActivity) -> Unit,
+    canDrag: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val lanes = remember(activities) { assignLanes(activities) }
@@ -175,7 +213,9 @@ private fun DayColumn(
         val colWidth = maxWidth
         activities.forEach { a ->
             val (lane, count) = lanes[a.activity.id] ?: (0 to 1)
+            val isDragging = dragging?.activity?.id == a.activity.id
             val top = minutesToDp(a.start - startHour * 60)
+            val extraY = if (isDragging) with(LocalDensity.current) { dragOffsetY.toDp() } else 0.dp
             val height = minutesToDp(a.end - a.start)
             val width = colWidth / count
             ActivityBlock(
@@ -183,9 +223,23 @@ private fun DayColumn(
                 height = height,
                 onClick = { onActivityClick(a) },
                 modifier = Modifier
-                    .offset(x = width * lane, y = top)
+                    .offset(x = width * lane, y = top + extraY)
                     .width(width)
-                    .height(height),
+                    .height(height)
+                    .zIndex(if (isDragging) 10f else 0f)
+                    .then(
+                        if (canDrag) Modifier.pointerInput(a.activity.id) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { onDragStart(a) },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    onDrag(dragAmount.y, dragAmount.x)
+                                },
+                                onDragEnd = { onDragEnd(a) },
+                                onDragCancel = { onDragEnd(a) },
+                            )
+                        } else Modifier
+                    ),
             )
         }
 

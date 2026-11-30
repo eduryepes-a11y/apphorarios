@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.zxing.core)
     // Suscripción Horarios Pro (solo en la variante de Google Play)
     // Versión 8: Google Play no acepta apps con la 7 desde el 31/08/2026 (la 8 vale hasta el 31/08/2027)
     "playImplementation"("com.android.billingclient:billing:8.3.0")

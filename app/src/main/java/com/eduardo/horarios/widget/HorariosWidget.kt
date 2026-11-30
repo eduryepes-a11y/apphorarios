@@ -50,6 +50,9 @@ import com.eduardo.horarios.nowMinuteOfDay
 import com.eduardo.horarios.todayIndex
 import com.eduardo.horarios.ui.theme.paletteColor
 import kotlinx.coroutines.flow.combine
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.action.actionRunCallback
+import androidx.glance.currentState
 import androidx.glance.color.ColorProvider as DayNightColor
 
 /** Lo que el widget necesita saber en un momento dado. */
@@ -62,6 +65,9 @@ data class WidgetData(
     val nowLabel: String,
     val nowMinute: Int,
     val todayActs: List<PlannedActivity>,
+    val tomorrowLabel: String = "",
+    val tomorrowActs: List<PlannedActivity> = emptyList(),
+    val weekDays: List<Pair<String, List<PlannedActivity>>> = emptyList(),
 ) {
     companion object {
         fun from(
@@ -90,15 +96,31 @@ data class WidgetData(
                 todayActs.isEmpty() -> r.getString(R.string.day_free_emoji)
                 else -> r.getString(R.string.day_completed_emoji)
             }
+            // Datos de mañana
+            val tomorrow = LocalDate.now().plusDays(1)
+            val tomorrowActs = Planner.plan(tomorrow, activities, overrides).filter { !it.skipped }
+            val tomorrowIdx = (today + 1) % 7
+
+            // Datos de la semana (desde hoy, 7 días)
+            val weekStart = LocalDate.now()
+            val weekDays = (0L..6L).map { offset ->
+                val d = weekStart.plusDays(offset)
+                val idx = (today + offset.toInt()) % 7
+                dayName(r, idx) to Planner.plan(d, activities, overrides).filter { !it.skipped }
+            }
+
             return WidgetData(
                 hasSchedule = schedule != null,
-                scheduleTitle = schedule?.let { "${it.emoji} ${it.name}" } ?: r.getString(R.string.app_name),
+                scheduleTitle = schedule?.let { "${'$'}{it.emoji} ${'$'}{it.name}" } ?: r.getString(R.string.app_name),
                 dayLabel = dayName(r, today),
                 summary = summary,
                 emptyText = r.getString(if (schedule != null) R.string.widget_nothing_today else R.string.widget_open_app),
                 nowLabel = r.getString(R.string.now_badge),
                 nowMinute = now,
                 todayActs = todayActs,
+                tomorrowLabel = dayName(r, tomorrowIdx),
+                tomorrowActs = tomorrowActs,
+                weekDays = weekDays,
             )
         }
     }
@@ -141,6 +163,9 @@ private val WhiteSoft = ColorProvider(Color(0xCCFFFFFF))
 @Composable
 private fun WidgetContent(d: WidgetData) {
     val open = actionStartActivity<MainActivity>()
+    val prefs = currentState<Preferences>()
+    val mode = WidgetMode.fromString(prefs[WidgetMode.KEY])
+
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -165,41 +190,149 @@ private fun WidgetContent(d: WidgetData) {
                     maxLines = 1,
                     modifier = GlanceModifier.defaultWeight(),
                 )
+                // Botón para cambiar modo del widget
+                Text(
+                    text = when (mode) { WidgetMode.TODAY -> "▸"; WidgetMode.TODAY_TOMORROW -> "▸▸"; WidgetMode.WEEK -> "▸▸▸" },
+                    style = TextStyle(color = WhiteSoft, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+                    modifier = GlanceModifier.clickable(actionRunCallback<ToggleWidgetModeAction>()),
+                )
+            }
+            Row(
+                modifier = GlanceModifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = d.summary,
+                    style = TextStyle(color = WhiteSoft, fontSize = 12.sp),
+                    maxLines = 1,
+                    modifier = GlanceModifier.defaultWeight(),
+                )
                 Text(
                     text = d.dayLabel,
                     style = TextStyle(color = WhiteSoft, fontSize = 12.sp, fontWeight = FontWeight.Medium),
                 )
             }
-            Text(
-                text = d.summary,
-                style = TextStyle(color = WhiteSoft, fontSize = 12.sp),
-                maxLines = 1,
-            )
         }
 
         Spacer(GlanceModifier.height(8.dp))
 
+        when (mode) {
+            WidgetMode.TODAY -> TodayContent(d, open)
+            WidgetMode.TODAY_TOMORROW -> TodayTomorrowContent(d, open)
+            WidgetMode.WEEK -> WeekContent(d, open)
+        }
+    }
+}
+
+@Composable
+private fun TodayContent(d: WidgetData, open: androidx.glance.action.Action) {
+    if (d.todayActs.isEmpty()) {
+        EmptyDayContent(d.emptyText, open)
+    } else {
+        LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+            items(d.todayActs, itemId = { it.activity.id }) { a ->
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    ActivityRow(a, d.nowMinute, d.nowLabel)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayTomorrowContent(d: WidgetData, open: androidx.glance.action.Action) {
+    LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+        // Hoy
         if (d.todayActs.isEmpty()) {
-            Column(
-                modifier = GlanceModifier.fillMaxWidth().defaultWeight().clickable(open),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            item {
                 Text(
                     text = d.emptyText,
-                    style = TextStyle(color = TextSecondary, fontSize = 13.sp),
+                    style = TextStyle(color = TextSecondary, fontSize = 12.sp),
+                    modifier = GlanceModifier.padding(vertical = 4.dp),
                 )
             }
         } else {
-            // Lista del día completo (se puede deslizar arriba y abajo)
-            LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                items(d.todayActs, itemId = { it.activity.id }) { a ->
-                    Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                        ActivityRow(a, d.nowMinute, d.nowLabel)
+            items(d.todayActs, itemId = { it.activity.id }) { a ->
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                    ActivityRow(a, d.nowMinute, d.nowLabel)
+                }
+            }
+        }
+        // Separador mañana
+        item {
+            Text(
+                text = d.tomorrowLabel,
+                style = TextStyle(color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                modifier = GlanceModifier.padding(top = 8.dp, bottom = 4.dp),
+            )
+        }
+        if (d.tomorrowActs.isEmpty()) {
+            item {
+                Text(
+                    text = "😎",
+                    style = TextStyle(color = TextSecondary, fontSize = 12.sp),
+                    modifier = GlanceModifier.padding(vertical = 4.dp),
+                )
+            }
+        } else {
+            items(d.tomorrowActs, itemId = { it.activity.id + 10_000 }) { a ->
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                    ActivityRow(a, -1, "")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekContent(d: WidgetData, open: androidx.glance.action.Action) {
+    LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+        for ((i, pair) in d.weekDays.withIndex()) {
+            val (dayName, acts) = pair
+            item(itemId = i.toLong() + 20_000) {
+                Row(
+                    modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = dayName.take(3),
+                        style = TextStyle(
+                            color = if (i == 0) White else TextPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal,
+                        ),
+                        modifier = GlanceModifier.width(36.dp),
+                    )
+                    if (acts.isEmpty()) {
+                        Text("😎", style = TextStyle(fontSize = 11.sp))
+                    } else {
+                        Text(
+                            text = acts.joinToString(" · ") { "${'$'}{it.activity.emoji}${hm(it.start)}" },
+                            style = TextStyle(
+                                color = if (i == 0) White else TextSecondary,
+                                fontSize = 10.sp,
+                            ),
+                            maxLines = 1,
+                            modifier = GlanceModifier.defaultWeight(),
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyDayContent(text: String, open: androidx.glance.action.Action) {
+    Column(
+        modifier = GlanceModifier.fillMaxWidth().defaultWeight().clickable(open),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(color = TextSecondary, fontSize = 13.sp),
+        )
     }
 }
 
