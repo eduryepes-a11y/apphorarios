@@ -1,0 +1,11 @@
+onboarded=true
+language=es
+
+[schedules] 1 filas
+id=1 | name=Clases | emoji=📚 | colorIndex=0 | isActive=1 | createdAt=1796059257797 | autoFrom=null | autoTo=null | freeLocked=0
+
+[activities] 0 filas
+
+[day_overrides] 0 filas
+
+[completions] 0 filas

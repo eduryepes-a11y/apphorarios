@@ -1,0 +1,54 @@
+Printing with useUnmergedTree = 'false'
+Node #126 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+ |-Node #127 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+   IsTraversalGroup = 'true'
+    |-Node #986 at (l=0.0, t=0.0, r=1080.0, b=2127.0)px
+    | IsTraversalGroup = 'true'
+    |  |-Node #1000 at (l=0.0, t=296.0, r=1080.0, b=2127.0)px
+    |  | IsTraversalGroup = 'true'
+    |  | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=0.0, reverseScrolling=false)'
+    |  | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #989 at (l=0.0, t=0.0, r=1080.0, b=296.0)px
+    |    IsTraversalGroup = 'true'
+    |     |-Node #993 at (l=43.0, t=175.0, r=278.0, b=249.0)px
+    |       Text = '[Progreso]'
+    |       Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+    |-Node #673 at (l=0.0, t=2127.0, r=1080.0, b=2400.0)px
+      IsTraversalGroup = 'true'
+       |-Node #674 at (l=0.0, t=2127.0, r=1080.0, b=2337.0)px
+         [SelectableGroup]
+          |-Node #675 at (l=0.0, t=2127.0, r=200.0, b=2337.0)px
+          | Role = 'Tab'
+          | Focused = 'false'
+          | Selected = 'false'
+          | Text = '[Hoy]'
+          | Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+          | MergeDescendants = 'true'
+          |-Node #684 at (l=221.0, t=2127.0, r=420.0, b=2337.0)px
+          | Role = 'Tab'
+          | Focused = 'false'
+          | Selected = 'false'
+          | Text = '[Semana]'
+          | Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+          | MergeDescendants = 'true'
+          |-Node #693 at (l=441.0, t=2127.0, r=640.0, b=2337.0)px
+          | Role = 'Tab'
+          | Focused = 'false'
+          | Selected = 'false'
+          | Text = '[Horarios]'
+          | Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+          | MergeDescendants = 'true'
+          |-Node #702 at (l=661.0, t=2127.0, r=860.0, b=2337.0)px
+          | Role = 'Tab'
+          | Focused = 'false'
+          | Selected = 'true'
+          | Text = '[Progreso]'
+          | Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+          | MergeDescendants = 'true'
+          |-Node #711 at (l=881.0, t=2127.0, r=1080.0, b=2337.0)px
+            Role = 'Tab'
+            Focused = 'false'
+            Selected = 'false'
+            Text = '[Ajustes]'
+            Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
+            MergeDescendants = 'true'
