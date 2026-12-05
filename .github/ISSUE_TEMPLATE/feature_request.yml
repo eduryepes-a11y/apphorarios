@@ -1,0 +1,31 @@
+name: ✨ Proponer una mejora
+description: Una idea o función nueva para Horaria.
+title: "[Mejora] "
+labels: ["tipo: mejora", "estado: por revisar"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema resuelve?
+      description: Cuéntalo desde el punto de vista de quien usa la app.
+      placeholder: "Cuando tengo turnos de noche, no puedo..."
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: ¿Cómo te gustaría que funcionara?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas que has pensado
+  - type: dropdown
+    id: pro
+    attributes:
+      label: ¿Debería ser una función Pro?
+      options:
+        - No lo sé
+        - Gratis para todos
+        - Solo Pro
