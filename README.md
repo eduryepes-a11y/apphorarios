@@ -66,6 +66,7 @@ Los textos están en `res/values` (español) y `res/values-en` (inglés).
 - **Compilar** ([`build.yml`](.github/workflows/build.yml)): en cada push y PR compila las dos variantes y pasa las pruebas unitarias.
 - **Pruebas en emulador** ([`ui-tests.yml`](.github/workflows/ui-tests.yml)): en cada push a `main` recorre la app en Android 14 y 16, en español/claro e inglés/oscuro, y comprueba las migraciones de la base de datos.
   Las capturas de todas las pantallas se guardan en la rama [`ui-screenshots`](../../tree/ui-screenshots); si algo falla, también un `FALLO_*.png`.
+- **Revisión de Claude** ([`claude-code-review.yml`](.github/workflows/claude-code-review.yml)): en cada PR, Claude lee los cambios y comenta los posibles fallos siguiendo [`CLAUDE.md`](CLAUDE.md). Escribe `@claude` en un comentario para preguntarle algo. Más en [`docs/REVISION-CLAUDE.md`](docs/REVISION-CLAUDE.md).
 
 ## Contribuir y publicar
 
