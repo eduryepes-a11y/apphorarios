@@ -1,0 +1,39 @@
+# Escribe "@claude" en un comentario de un PR o issue para pedirle algo a Claude:
+#   @claude ¿por qué falla este test?
+#   @claude revisa otra vez este PR
+#   @claude corrige lo que comentaste en la línea 40
+# Claude contesta en el mismo hilo (y puede subir commits a la rama del PR si se lo pides).
+#
+# Necesita el secret CLAUDE_CODE_OAUTH_TOKEN (ver docs/REVISION-CLAUDE.md).
+name: Claude (@claude)
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  claude:
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
