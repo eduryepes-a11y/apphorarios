@@ -28,8 +28,9 @@ Mientras no exista el secret, la revisión se salta sin dar error.
 
 - Usa tu suscripción de Claude (Pro/Max), no se paga aparte: cada revisión gasta
   parte del mismo límite de uso que usas en Claude.
-- Los minutos de GitHub Actions de un repositorio privado salen del cupo gratuito
-  de tu cuenta (una revisión suele tardar unos minutos).
+- Los minutos de GitHub Actions son gratis porque el repositorio es público.
+- Las revisiones solo se lanzan con PRs de ramas de este repositorio (GitHub no
+  pasa el secret a PRs que vienen de forks), así que nadie de fuera gasta tu cuota.
 
 ## Quitarlo
 
