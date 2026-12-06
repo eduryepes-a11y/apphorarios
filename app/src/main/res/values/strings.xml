@@ -542,4 +542,5 @@
     <string name="share_qr_too_large">El horario es demasiado grande para un QR. Compártelo como archivo.</string>
     <string name="share_qr_as_file">Compartir como archivo</string>
     <string name="share_qr_button">QR</string>
+    <string name="prueba_lint_sin_traducir">Prueba de Lint</string>
 </resources>
