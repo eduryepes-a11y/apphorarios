@@ -121,6 +121,7 @@ class ProFlowsTest {
 
             // ---------- Progreso: 90 días, constancia y CSV ----------
             compose.clickFirst(tab(s(R.string.tab_progress)))
+            compose.waitFor(hasTestTag("period_90"))
             compose.onNode(hasTestTag("period_90")).performScrollTo().performClick()
             expectPaywall(R.string.pro_r_stats)
             compose.onNode(hasTestTag("period_28")).performScrollTo().performClick()
