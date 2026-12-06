@@ -80,7 +80,7 @@ Valen para cualquier tarea en este repositorio, salvo que se pida otra cosa.
    (`tipo: …`, `zona: …`, `variante: …`, `prioridad: …`; míralas con `gh label list`).
 2. **Rama desde `main`** con prefijo: `feature/`, `fix/`, `docs/`, `refactor/` (sin cambiar el comportamiento) o `chore/`.
 3. **Commits** cortos en español con prefijo: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
-4. **PR a `main`** que diga `Cierra #N` y rellene la plantilla (qué cambia y cómo se ha probado).
+4. **PR a `main`** que diga `Closes #N` (en inglés: con «Cierra» GitHub no cierra el issue) y rellene la plantilla (qué cambia y cómo se ha probado).
 5. `main` está protegida: hace falta el check **Compilar** en verde. Se fusiona con **Squash and merge**.
 6. Cambios visibles para quien usa la app: una línea en `## [Sin publicar]` de `CHANGELOG.md`.
 

@@ -2,7 +2,7 @@
 
 <!-- Una o dos frases. -->
 
-Cierra #
+Closes #
 
 ## Tipo de cambio
 
