@@ -39,7 +39,7 @@ chore: actualizar Compose BOM
 
 ## Pull Requests
 
-1. Enlaza el issue que resuelve (`Cierra #12`).
+1. Enlaza el issue que resuelve con `Closes #12` (en inglés: GitHub no entiende «Cierra» y el issue no se cerraría solo).
 2. Rellena la plantilla: qué cambia y cómo lo has probado.
 3. Espera a que el workflow **Compilar** salga en verde.
 4. Lee los comentarios de **Claude** en el PR: arregla lo que sea un fallo real o contesta por qué no lo es. Puedes pedirle cosas escribiendo `@claude` en un comentario.
