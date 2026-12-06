@@ -112,6 +112,21 @@ class StatsCalculatorTest {
         assertEquals(1, r.habits.single().streakWeeks)
     }
 
+    /** Issue #1: sin hábitos (o con todo hecho desde el principio) la racha diaria no terminaba nunca. */
+    @Test(timeout = 5_000)
+    fun dailyStreakEndsWithoutHabits() {
+        val r = StatsCalculator.compute(wednesday, 12 * 60, emptyList(), emptyList(), emptyList(), 28)
+        assertEquals(0, r.dailyStreak)
+    }
+
+    @Test(timeout = 5_000)
+    fun dailyStreakEndsWithOnlyOneOffActivities() {
+        // Solo una cita suelta (ayer), hecha: antes de ella no hay nada que hacer
+        val dentist = act(9, "Dentista", 0b0000010, 10 * 60, 11 * 60).copy(onDate = wednesday.minusDays(1).toEpochDay())
+        val r = StatsCalculator.compute(wednesday, 12 * 60, listOf(dentist), listOf(done(9, wednesday.minusDays(1))), emptyList(), 7)
+        assertEquals(1, r.dailyStreak)
+    }
+
     @Test
     fun heatmapCoversTwelveWeeksAndMarksTheFuture() {
         val gym = act(2, "Gimnasio", 0b1111111, 8 * 60, 9 * 60)
