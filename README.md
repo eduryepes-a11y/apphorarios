@@ -7,7 +7,7 @@
 App Android para crear horarios semanales, activar uno y recibir avisos de cada actividad.
 Hecha con Kotlin, Jetpack Compose y Material 3.
 
-**📲 Descargar:** en Google Play como *Horaria*, o el APK `Horarios-vX.Y.Z.apk` desde [Releases](https://github.com/eduryepes-a11y/apphorarios/releases/latest).
+**📲 Descargar:** en Google Play como *Horaria*, o [el APK de la última versión](https://github.com/eduryepes-a11y/apphorarios/releases/latest/download/Horarios.apk) (todas en [Releases](https://github.com/eduryepes-a11y/apphorarios/releases)).
 La versión de GitHub avisa sola cuando hay una nueva y se actualiza con un toque.
 
 ## Funciones
