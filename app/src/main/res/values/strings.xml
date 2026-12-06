@@ -542,4 +542,6 @@
     <string name="share_qr_too_large">El horario es demasiado grande para un QR. Compártelo como archivo.</string>
     <string name="share_qr_as_file">Compartir como archivo</string>
     <string name="share_qr_button">QR</string>
+    <string name="scan_qr">Escanear QR de un horario</string>
+    <string name="scan_qr_unavailable">No se ha podido abrir el lector de QR. Necesita los servicios de Google Play.</string>
 </resources>

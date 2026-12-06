@@ -7,6 +7,7 @@ Las notas completas, en español e inglés, están en cada [Release](https://git
 ## [Sin publicar]
 ### Corregido
 - Progreso se quedaba en blanco si el horario no tenía actividades seguidas (o solo citas sueltas).
+- El QR de «Compartir horario» no se podía importar: ahora se lee con la cámara del móvil o con el botón de escanear en Mis horarios.
 
 ## [1.8.0] - 2026-11-30
 ### Añadido

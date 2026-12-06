@@ -48,6 +48,11 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.CropFree
+import androidx.compose.material.icons.rounded.PhotoCamera
+import android.net.Uri
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Context
@@ -194,6 +199,17 @@ fun SchedulesScreen(
                     }
                 },
                 actions = {
+                    // Leer el QR de «Compartir horario» de otra persona (lector de Google Play, sin permiso de cámara)
+                    IconButton(onClick = {
+                        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+                        GmsBarcodeScanning.getClient(context, options).startScan()
+                            .addOnSuccessListener { code -> code.rawValue?.let { ImportController.pending.value = Uri.parse(it) } }
+                            .addOnFailureListener {
+                                scope.launch { snackbar.showSnackbar(context.getString(R.string.scan_qr_unavailable)) }
+                            }
+                    }) {
+                        Icon(Icons.Rounded.PhotoCamera, contentDescription = stringResource(R.string.scan_qr))
+                    }
                     IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
                         Icon(Icons.Rounded.FileOpen, contentDescription = stringResource(R.string.import_schedule))
                     }

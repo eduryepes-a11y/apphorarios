@@ -18,6 +18,11 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.Horarios">
 
+        <!-- Descarga el lector de QR de Google Play al instalar la app, no al usarlo la primera vez -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -34,6 +39,13 @@
                 <data android:scheme="content" />
                 <data android:scheme="file" />
                 <data android:mimeType="application/json" />
+            </intent-filter>
+            <!-- QR de «Compartir horario» escaneado con la cámara: horaria://… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="horaria" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

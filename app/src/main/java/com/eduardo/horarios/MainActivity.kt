@@ -51,7 +51,7 @@ class MainActivity : AppCompatActivity() {
         handleImportIntent(intent)
     }
 
-    /** Si la app se abre con un archivo de horario (WhatsApp, Archivos…), lo prepara para importar. */
+    /** Si la app se abre con un archivo de horario (WhatsApp, Archivos…) o un QR `horaria://`, lo prepara para importar. */
     private fun handleImportIntent(intent: Intent?) {
         val uri: Uri? = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
