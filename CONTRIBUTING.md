@@ -18,6 +18,7 @@ Usamos un flujo sencillo (GitHub Flow):
   | `feature/` | funciones nuevas | `feature/exportar-pdf` |
   | `fix/` | correcciones | `fix/widget-idioma` |
   | `docs/` | documentación | `docs/readme` |
+  | `refactor/` | reorganizar código sin cambiar lo que hace | `refactor/separar-planner` |
   | `chore/` | mantenimiento, dependencias, CI | `chore/actualizar-agp` |
 
 - Cuando el PR se fusiona, la rama se borra.
@@ -32,6 +33,7 @@ feat: exportar el horario a PDF
 fix: el widget no cambiaba de idioma
 docs: explicar cómo publicar una versión
 test: prueba para la racha diaria
+refactor: separar el cálculo de semanas del Planner
 chore: actualizar Compose BOM
 ```
 
