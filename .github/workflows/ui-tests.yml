@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34]
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v4
 
@@ -53,10 +53,6 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: adb shell settings put global hide_error_dialogs 1; ./gradlew connectedGithubDebugAndroidTest -PappVersionName=99.0.0 --stacktrace; s=$?; adb logcat -d > app/build/logcat.txt 2>/dev/null; exit $s
-
-      - name: DEPURAR volcado de fallos
-        if: failure()
-        run: find app/build/outputs -name 'FALLO_*.txt' -print -exec cat {} \; || true
 
       - name: Resumen de fallos
         if: failure()
