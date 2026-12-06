@@ -41,7 +41,7 @@ chore: actualizar Compose BOM
 
 1. Enlaza el issue que resuelve con `Closes #12` (en inglés: GitHub no entiende «Cierra» y el issue no se cerraría solo).
 2. Rellena la plantilla: qué cambia y cómo lo has probado.
-3. Espera a que el workflow **Compilar** salga en verde.
+3. Espera a que el workflow **Compilar** salga en verde (trabajos `build` y `lint`).
 4. Lee los comentarios de **Claude** en el PR: arregla lo que sea un fallo real o contesta por qué no lo es. Puedes pedirle cosas escribiendo `@claude` en un comentario.
 5. Fusiona con **Squash and merge** para que cada PR sea un solo commit en `main`.
 6. Si el cambio se nota para quien usa la app, añade una línea en `## [Sin publicar]` de [`CHANGELOG.md`](CHANGELOG.md).
@@ -51,6 +51,9 @@ chore: actualizar Compose BOM
 ```bash
 # Compilar las dos variantes y pasar las pruebas unitarias (lo mismo que hace CI)
 ./gradlew assembleGithubDebug assemblePlayDebug testGithubDebugUnitTest
+
+# Android Lint en las dos variantes (lo mismo que el trabajo «lint» de CI)
+./gradlew lintGithubDebug lintPlayDebug
 
 # Pruebas en emulador (con un emulador o móvil conectado)
 ./gradlew connectedGithubDebugAndroidTest
