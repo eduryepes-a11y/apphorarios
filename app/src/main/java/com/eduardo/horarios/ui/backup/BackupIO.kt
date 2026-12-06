@@ -10,13 +10,14 @@ import com.eduardo.horarios.data.HorariosFile
 import com.eduardo.horarios.data.HorariosRepository
 import com.eduardo.horarios.data.InvalidFileException
 import com.eduardo.horarios.data.ScheduleEntity
+import com.eduardo.horarios.data.ShareCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 
-/** Archivo pendiente de importar (abierto desde WhatsApp, Archivos… o elegido en la app). */
+/** Archivo pendiente de importar (abierto desde WhatsApp, Archivos…, elegido en la app o un QR `horaria://`). */
 object ImportController {
     val pending = MutableStateFlow<Uri?>(null)
 }
@@ -34,6 +35,10 @@ object BackupIO {
     }
 
     suspend fun readFile(context: Context, uri: Uri): HorariosFile = withContext(Dispatchers.IO) {
+        // QR de «Compartir horario»: el horario va en el propio enlace
+        if (uri.scheme.equals(ShareCode.SCHEME, ignoreCase = true)) {
+            return@withContext BackupFormat.parse(ShareCode.decode(uri.toString()))
+        }
         val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
             val data = input.readBytes()
             if (data.size > MAX_BYTES) throw InvalidFileException()

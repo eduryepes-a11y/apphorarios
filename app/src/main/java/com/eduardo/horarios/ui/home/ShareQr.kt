@@ -2,7 +2,6 @@ package com.eduardo.horarios.ui.home
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,10 +29,9 @@ import com.eduardo.horarios.R
 import com.eduardo.horarios.data.BackupFormat
 import com.eduardo.horarios.data.HorariosFile
 import com.eduardo.horarios.data.ScheduleExport
+import com.eduardo.horarios.data.ShareCode
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
-import java.io.ByteArrayOutputStream
-import java.util.zip.Deflater
 
 /**
  * Bottom sheet que muestra un QR con el horario comprimido para que otro
@@ -108,8 +106,7 @@ fun ShareQrSheet(
  * Retorna null si el payload es demasiado grande.
  */
 private fun generateQr(json: String): Bitmap? {
-    val compressed = deflate(json.toByteArray(Charsets.UTF_8))
-    val payload = "horaria://" + Base64.encodeToString(compressed, Base64.URL_SAFE or Base64.NO_WRAP)
+    val payload = ShareCode.encode(json)
     if (payload.length > 2500) return null
     return try {
         val size = 480
@@ -124,18 +121,4 @@ private fun generateQr(json: String): Bitmap? {
     } catch (_: Exception) {
         null
     }
-}
-
-private fun deflate(data: ByteArray): ByteArray {
-    val deflater = Deflater(Deflater.BEST_COMPRESSION)
-    deflater.setInput(data)
-    deflater.finish()
-    val out = ByteArrayOutputStream(data.size)
-    val buf = ByteArray(1024)
-    while (!deflater.finished()) {
-        val count = deflater.deflate(buf)
-        out.write(buf, 0, count)
-    }
-    deflater.end()
-    return out.toByteArray()
 }

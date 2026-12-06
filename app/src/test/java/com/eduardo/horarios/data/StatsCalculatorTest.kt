@@ -128,6 +128,45 @@ class StatsCalculatorTest {
     }
 
     @Test
+    fun dailyStreakCountsBackFromYesterdayAndAddsTodayWhenDone() {
+        val gym = act(2, "Gimnasio", 0b1111111, 8 * 60, 9 * 60) // todos los días
+        // Hechos: hoy (mié), mar, lun y dom. El sábado no → corta ahí.
+        val completions = listOf(0L, 1L, 2L, 3L).map { done(2, wednesday.minusDays(it)) }
+        val r = StatsCalculator.compute(wednesday, 12 * 60, listOf(gym), completions, emptyList(), 7)
+        assertEquals(4, r.dailyStreak)
+
+        // Si hoy aún no está hecho, hoy no suma pero tampoco rompe
+        val r2 = StatsCalculator.compute(wednesday, 12 * 60, listOf(gym), completions.drop(1), emptyList(), 7)
+        assertEquals(3, r2.dailyStreak)
+    }
+
+    @Test
+    fun dailyStreakIgnoresDaysWithoutHabitsAndSkippedDays() {
+        val gym = act(2, "Gimnasio", 0b0010101, 18 * 60, 19 * 60) // L, X, V
+        // Hoy (mié 23) a las 12:00 el gimnasio aún no ha empezado. Hechos: lun 21 y vie 18; mié 16 no.
+        val completions = listOf(done(2, monday), done(2, monday.minusDays(3)))
+        val r = StatsCalculator.compute(wednesday, 12 * 60, listOf(gym), completions, emptyList(), 7)
+        assertEquals(2, r.dailyStreak)
+
+        // Con el mié 16 saltado («No hacerla») la racha sigue hasta el lun 14
+        val more = completions + done(2, monday.minusDays(7))
+        val r2 = StatsCalculator.compute(wednesday, 12 * 60, listOf(gym), more, listOf(skip(wednesday.minusDays(7), 2)), 7)
+        assertEquals(3, r2.dailyStreak)
+    }
+
+    @Test
+    fun weekHoursKeepLastWeekBreakdown() {
+        val work = act(1, "Trabajo", 0b0000001, 9 * 60, 10 * 60, tracked = false) // lunes, 1 h
+        val dentist = act(9, "Dentista", 0b0000001, 17 * 60, 18 * 60 + 30).copy(onDate = monday.minusDays(7).toEpochDay())
+        val h = StatsCalculator.weekHours(monday, listOf(work, dentist), emptyList())
+        assertEquals(60, h.totalMinutes)
+        assertEquals(150, h.previousMinutes)
+        assertEquals(-90, h.deltaMinutes)
+        assertEquals(listOf("Trabajo"), h.items.map { it.title })
+        assertEquals(listOf("Dentista" to 90, "Trabajo" to 60), h.previousItems.map { it.title to it.minutes })
+    }
+
+    @Test
     fun heatmapCoversTwelveWeeksAndMarksTheFuture() {
         val gym = act(2, "Gimnasio", 0b1111111, 8 * 60, 9 * 60)
         val r = StatsCalculator.compute(wednesday, 12 * 60, listOf(gym), listOf(done(2, wednesday)), emptyList(), 7)

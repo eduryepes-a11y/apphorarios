@@ -529,4 +529,6 @@
     <string name="share_qr_too_large">The schedule is too large for a QR code. Share it as a file.</string>
     <string name="share_qr_as_file">Share as file</string>
     <string name="share_qr_button">QR</string>
+    <string name="scan_qr">Scan a schedule QR code</string>
+    <string name="scan_qr_unavailable">Couldn\'t open the QR scanner. It needs Google Play services.</string>
 </resources>

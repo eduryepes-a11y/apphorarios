@@ -120,6 +120,8 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.zxing.core)
+    // Lector de QR de Google Play (importar un horario compartido); no pide permiso de cámara
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     // Suscripción Horarios Pro (solo en la variante de Google Play)
     // Versión 8: Google Play no acepta apps con la 7 desde el 31/08/2026 (la 8 vale hasta el 31/08/2027)
     "playImplementation"("com.android.billingclient:billing:8.3.0")
@@ -127,6 +129,8 @@ dependencies {
 
     // Pruebas en el ordenador (lógica pura)
     testImplementation("junit:junit:4.13.2")
+    // org.json de verdad (en Android viene con el sistema; en el ordenador hace falta para BackupFormat)
+    testImplementation("org.json:json:20240303")
 
     // Pruebas en emulador (pantallas, base de datos)
     androidTestImplementation(platform(libs.androidx.compose.bom))
