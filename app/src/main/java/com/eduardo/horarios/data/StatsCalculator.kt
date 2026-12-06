@@ -202,13 +202,14 @@ object StatsCalculator {
         // Racha diaria: días consecutivos (hacia atrás desde ayer) completando todo lo que tocaba
         var dailyStreak = 0
         var streakDay = today.minusDays(1) // ayer; hoy no cuenta porque aún no ha terminado
-        while (true) {
+        // Se mira como mucho un año atrás: si no hay hábitos, todos los días están vacíos y no acabaría nunca
+        val oldestStreakDay = today.minusDays(365)
+        while (!streakDay.isBefore(oldestStreakDay)) {
             val dayPlan = startedOn(streakDay)
             if (dayPlan.isEmpty()) { streakDay = streakDay.minusDays(1); continue } // día sin hábitos no rompe
             if (dayPlan.all { isDone(it) }) {
                 dailyStreak++
                 streakDay = streakDay.minusDays(1)
-                if (dailyStreak > 365) break // seguridad
             } else break
         }
         // Si hoy ya has completado todo lo que toca hasta ahora, suma hoy también

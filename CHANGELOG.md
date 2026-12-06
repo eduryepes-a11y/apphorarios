@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+### Corregido
+- Progreso se quedaba en blanco si el horario no tenía actividades seguidas (o solo citas sueltas).
 
 ## [1.8.0] - 2026-11-30
 ### Añadido
