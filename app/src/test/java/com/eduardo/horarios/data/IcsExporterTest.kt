@@ -34,7 +34,7 @@ class IcsExporterTest {
         assertEquals("END:VCALENDAR", lines.last())
         assertTrue("VERSION:2.0" in lines)
         assertTrue("CALSCALE:GREGORIAN" in lines)
-        assertTrue("X-WR-CALNAME:Clase\\, 1º\; A" in lines)
+        assertTrue("X-WR-CALNAME:Clase\\, 1º\\; A" in lines)
         assertTrue(events(ics).isEmpty())
     }
 
@@ -84,7 +84,7 @@ class IcsExporterTest {
         val a = act(1, "Leer, estudiar; repasar", 0b1111111, 8 * 60, 9 * 60)
         val ev = events(export(monday, sunday, listOf(a)))
         assertEquals(7, ev.size)
-        assertEquals("📌 Leer\\, estudiar\; repasar", ev.first()["SUMMARY"])
+        assertEquals("📌 Leer\\, estudiar\\; repasar", ev.first()["SUMMARY"])
         assertEquals(7, ev.map { it["UID"] }.toSet().size)
     }
 }
