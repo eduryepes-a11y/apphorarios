@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+
+## [1.8.1] - 2026-12-06
 ### Corregido
 - Progreso se quedaba en blanco si el horario no tenía actividades seguidas (o solo citas sueltas).
 - El QR de «Compartir horario» no se podía importar: ahora se lee con la cámara del móvil o con el botón de escanear en Mis horarios.
@@ -108,5 +110,6 @@ Las notas completas, en español e inglés, están en cada [Release](https://git
 ### Añadido
 - Primera versión: varios horarios, avisos, vista día y semana, y widget.
 
-[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.8.0...HEAD
+[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.1
 [1.8.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.0
