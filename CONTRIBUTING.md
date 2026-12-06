@@ -40,8 +40,9 @@ chore: actualizar Compose BOM
 1. Enlaza el issue que resuelve (`Cierra #12`).
 2. Rellena la plantilla: qué cambia y cómo lo has probado.
 3. Espera a que el workflow **Compilar** salga en verde.
-4. Fusiona con **Squash and merge** para que cada PR sea un solo commit en `main`.
-5. Si el cambio se nota para quien usa la app, añade una línea en `## [Sin publicar]` de [`CHANGELOG.md`](CHANGELOG.md).
+4. Lee los comentarios de **Claude** en el PR: arregla lo que sea un fallo real o contesta por qué no lo es. Puedes pedirle cosas escribiendo `@claude` en un comentario.
+5. Fusiona con **Squash and merge** para que cada PR sea un solo commit en `main`.
+6. Si el cambio se nota para quien usa la app, añade una línea en `## [Sin publicar]` de [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Pruebas
 
