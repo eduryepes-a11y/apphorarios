@@ -54,6 +54,17 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: adb shell settings put global hide_error_dialogs 1; ./gradlew connectedGithubDebugAndroidTest -PappVersionName=99.0.0 --stacktrace; s=$?; adb logcat -d > app/build/logcat.txt 2>/dev/null; exit $s
 
+      # Las capturas solo se publican desde API 36: así queda en el registro qué había en pantalla
+      # (árbol de Compose y estado de la base de datos) cuando falla una prueba en cualquier versión.
+      - name: Volcado de las pruebas que fallan
+        if: failure()
+        run: |
+          for f in $(find app/build/outputs -name 'FALLO_*.txt' 2>/dev/null); do
+            echo "::group::$(basename "$f")"
+            cat "$f"
+            echo "::endgroup::"
+          done
+
       - name: Resumen de fallos
         if: failure()
         run: |
