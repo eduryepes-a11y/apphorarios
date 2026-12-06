@@ -46,3 +46,52 @@ jobs:
         with:
           name: horarios-debug
           path: app/build/outputs/apk/**/*.apk
+
+  # Android Lint: busca fallos típicos de Android (textos sin traducir, funciones que no existen
+  # en Android 8, permisos sin comprobar...). Lo que ya había está en app/lint-baseline.xml:
+  # solo fallan los errores nuevos. Los avisos de estilo no bloquean.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pasar Android Lint (las dos variantes)
+        run: |
+          chmod +x gradlew
+          ./gradlew lintGithubDebug lintPlayDebug --continue
+
+      # Si falla, publica cada error de Lint como anotación en su archivo y línea
+      - name: Resumen de errores de Lint
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          ws = os.environ["GITHUB_WORKSPACE"] + "/"
+          vistos = set()
+          for report in glob.glob("app/build/reports/lint-results-*.xml"):
+              for issue in ET.parse(report).getroot().iter("issue"):
+                  if issue.get("severity") not in ("Error", "Fatal"):
+                      continue
+                  loc = issue.find("location")
+                  f = loc.get("file", "").replace(ws, "") if loc is not None else ""
+                  line = loc.get("line", "1") if loc is not None else "1"
+                  msg = issue.get("message", "").replace("%", "%25").replace("\n", "%0A")
+                  clave = (issue.get("id"), f, line, msg)
+                  if clave not in vistos:
+                      vistos.add(clave)
+                      print(f"::error file={f},line={line},title=Lint: {issue.get('id')}::{msg}")
+          PY
+
+      - name: Guardar el informe de Lint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-lint
+          path: app/build/reports/lint-results-*.html

@@ -92,6 +92,13 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // Android Lint (check «lint» de los PR). Los avisos que ya había al activarlo están en
+    // lint-baseline.xml y no bloquean: solo fallan los errores nuevos.
+    lint {
+        baseline = file("lint-baseline.xml")
+        textReport = true
+    }
 }
 
 dependencies {

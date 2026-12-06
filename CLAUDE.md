@@ -35,6 +35,10 @@ Valen para cualquier tarea en este repositorio, salvo que se pida otra cosa.
 # Lo mismo que el check «Compilar» de los PR: las dos variantes + pruebas unitarias
 ./gradlew assembleGithubDebug assemblePlayDebug testGithubDebugUnitTest
 
+# Android Lint en las dos variantes (trabajo «lint» del mismo check; solo fallan errores nuevos,
+# los que ya había están en app/lint-baseline.xml)
+./gradlew lintGithubDebug lintPlayDebug
+
 # Solo pruebas unitarias (una clase concreta)
 ./gradlew testGithubDebugUnitTest --tests "com.eduardo.horarios.data.PlannerTest"
 
@@ -81,7 +85,7 @@ Valen para cualquier tarea en este repositorio, salvo que se pida otra cosa.
 2. **Rama desde `main`** con prefijo: `feature/`, `fix/`, `docs/`, `refactor/` (sin cambiar el comportamiento) o `chore/`.
 3. **Commits** cortos en español con prefijo: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
 4. **PR a `main`** que diga `Closes #N` (en inglés: con «Cierra» GitHub no cierra el issue) y rellene la plantilla (qué cambia y cómo se ha probado).
-5. `main` está protegida: hace falta el check **Compilar** en verde. Se fusiona con **Squash and merge**.
+5. `main` está protegida: hace falta el check **Compilar** en verde (`build` y `lint`). Se fusiona con **Squash and merge**.
 6. Cambios visibles para quien usa la app: una línea en `## [Sin publicar]` de `CHANGELOG.md`.
 
 Detalles en `CONTRIBUTING.md`.
