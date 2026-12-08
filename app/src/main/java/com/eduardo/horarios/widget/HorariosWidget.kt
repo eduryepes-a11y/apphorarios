@@ -47,6 +47,7 @@ import java.time.LocalDate
 import com.eduardo.horarios.durationLabel
 import com.eduardo.horarios.hasDay
 import com.eduardo.horarios.hm
+import com.eduardo.horarios.hmEnd
 import com.eduardo.horarios.nowMinuteOfDay
 import com.eduardo.horarios.todayIndex
 import com.eduardo.horarios.ui.theme.paletteColor
@@ -80,14 +81,15 @@ data class WidgetData(
             val today = todayIndex()
             val now = nowMinuteOfDay()
             val todayActs = Planner.plan(LocalDate.now(), activities, overrides).filter { !it.skipped }
-            val current = todayActs.firstOrNull { now >= it.start && now < it.end }
+            val yesterdayActs = Planner.plan(LocalDate.now().minusDays(1), activities, overrides).filter { !it.skipped }
+            val current = Planner.currentAt(todayActs, yesterdayActs, now)
             val next = todayActs.firstOrNull { it.start > now }
             val summary = when {
                 schedule == null -> r.getString(R.string.widget_tap_to_create)
                 current != null -> r.getString(
                     R.string.widget_now,
                     "${current.activity.emoji} ${current.activity.title}",
-                    durationLabel(r, current.end - now),
+                    durationLabel(r, current.end - current.start - current.elapsedAt(LocalDate.now(), now)),
                 )
                 next != null -> r.getString(
                     R.string.widget_next,
@@ -136,12 +138,12 @@ class HorariosWidget : GlanceAppWidget() {
             context.localized(),
             repo.getActiveSchedule(),
             repo.getActiveActivities(),
-            repo.getOverrides(todayEpoch, todayEpoch),
+            repo.getOverrides(todayEpoch - 1, todayEpoch),
         )
         val data = combine(
             repo.activeSchedule,
             repo.activeActivities,
-            repo.overridesBetween(todayEpoch, todayEpoch),
+            repo.overridesBetween(todayEpoch - 1, todayEpoch),
             WidgetRefresher.tick,
         ) { schedule, activities, overrides, _ -> WidgetData.from(context.localized(), schedule, activities, overrides) }
 
@@ -371,7 +373,7 @@ private fun ActivityRow(p: PlannedActivity, now: Int, nowLabel: String) {
                 style = TextStyle(color = titleColor, fontSize = 12.sp, fontWeight = FontWeight.Bold),
             )
             Text(
-                text = hm(p.end),
+                text = hmEnd(p.end),
                 style = TextStyle(color = timeColor, fontSize = 10.sp),
             )
         }

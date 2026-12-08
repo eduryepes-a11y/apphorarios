@@ -16,9 +16,11 @@ import androidx.core.content.ContextCompat
 import com.eduardo.horarios.MainActivity
 import com.eduardo.horarios.R
 import com.eduardo.horarios.data.ActivityEntity
+import com.eduardo.horarios.data.durationMinutes
 import com.eduardo.horarios.data.localized
 import com.eduardo.horarios.durationLabel
 import com.eduardo.horarios.hm
+import com.eduardo.horarios.hmEnd
 import com.eduardo.horarios.ui.theme.paletteColor
 
 object Notifications {
@@ -99,11 +101,11 @@ object Notifications {
         context: Context,
         activity: ActivityEntity,
         start: Int = activity.startMinute,
-        end: Int = activity.endMinute,
+        end: Int = activity.startMinute + activity.durationMinutes,
     ): Boolean {
         if (!canPost(context)) return false
         val r = context.localized()
-        val range = "${hm(start)} – ${hm(end)}"
+        val range = "${hm(start)} – ${hmEnd(end)}"
         val text = if (activity.reminderMinutes == 0) {
             r.getString(R.string.notif_starts_now, range)
         } else {
@@ -133,7 +135,7 @@ object Notifications {
         context: Context,
         activity: ActivityEntity,
         start: Int = activity.startMinute,
-        end: Int = activity.endMinute,
+        end: Int = activity.startMinute + activity.durationMinutes,
     ): Boolean {
         if (!canPost(context)) return false
         val r = context.localized()
@@ -143,7 +145,7 @@ object Notifications {
         val duration = durationLabel(r, end - start)
         val text = r.getString(
             R.string.notif_start_text,
-            "${hm(start)} – ${hm(end)}",
+            "${hm(start)} – ${hmEnd(end)}",
             duration,
         )
         val bigText = if (activity.notes.isBlank()) text else "$text\n${activity.notes}"

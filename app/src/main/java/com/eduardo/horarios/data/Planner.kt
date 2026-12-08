@@ -74,7 +74,19 @@ fun ActivityEntity.weekDays(): List<Int> = when {
     else -> (0..6).filter { daysMask.hasDay(it) }
 }
 
-/** Una actividad tal y como queda un día concreto, con excepciones y retrasos aplicados. */
+/** Minutos de [start] a [end]; si [end] es anterior a [start], la actividad acaba al día siguiente. */
+fun durationOf(start: Int, end: Int): Int = if (end < start) end + 24 * 60 - start else end - start
+
+/** Duración en minutos (las que pasan la medianoche acaban al día siguiente). */
+val ActivityEntity.durationMinutes: Int get() = durationOf(startMinute, endMinute)
+
+/** ¿Acaba al día siguiente (p. ej. un turno de 22:00 a 06:00)? */
+val ActivityEntity.endsNextDay: Boolean get() = endMinute < startMinute
+
+/**
+ * Una actividad tal y como queda un día concreto, con excepciones y retrasos aplicados.
+ * [end] pasa de 24 * 60 si acaba al día siguiente (06:00 del día siguiente = 30 * 60).
+ */
 data class PlannedActivity(
     val activity: ActivityEntity,
     val date: LocalDate,
@@ -84,7 +96,22 @@ data class PlannedActivity(
     val shift: Int,
 ) {
     val epochDay: Long get() = date.toEpochDay()
+
+    /** Minutos desde que empezó hasta el minuto [minute] del día [day] (negativo si aún no ha empezado). */
+    fun elapsedAt(day: LocalDate, minute: Int): Int =
+        ((day.toEpochDay() - epochDay) * 24 * 60 + minute - start).toInt()
 }
+
+/**
+ * Trozo de una actividad dentro de un día de la vista Semana: las que pasan la medianoche se
+ * dibujan hasta las 24:00 y siguen en el día siguiente desde las 00:00 ([continued]).
+ */
+data class DaySegment(
+    val planned: PlannedActivity,
+    val start: Int,
+    val end: Int,
+    val continued: Boolean,
+)
 
 /** Resumen de los cambios puntuales de un día. */
 data class DayOverrides(
@@ -125,7 +152,8 @@ object Planner {
             .map { a ->
                 val start = shiftedStart(a.startMinute, o).coerceAtMost(24 * 60 - 1)
                 val shift = start - a.startMinute
-                val end = (a.endMinute + shift).coerceIn(start + 1, 24 * 60)
+                // Las que pasan la medianoche acaban al día siguiente; las demás, como mucho a las 24:00
+                val end = if (a.endsNextDay) start + a.durationMinutes else (a.endMinute + shift).coerceIn(start + 1, 24 * 60)
                 PlannedActivity(
                     activity = a,
                     date = date,
@@ -137,4 +165,24 @@ object Planner {
             }
             .sortedBy { it.start }
     }
+
+    /**
+     * Lo que está en curso en el minuto [minute] de hoy: una actividad de hoy o una de ayer
+     * que pasa la medianoche y aún no ha acabado. [today] y [yesterday], sin las saltadas.
+     */
+    fun currentAt(today: List<PlannedActivity>, yesterday: List<PlannedActivity>, minute: Int): PlannedActivity? =
+        today.firstOrNull { minute >= it.start && minute < it.end }
+            ?: yesterday.firstOrNull { minute + 24 * 60 >= it.start && minute + 24 * 60 < it.end }
+
+    /**
+     * Trozos de cada día para la vista Semana. [days]: plan de cada día (sin las saltadas);
+     * [before]: plan del día anterior al primero, por si algo suyo pasa la medianoche.
+     */
+    fun segments(days: List<List<PlannedActivity>>, before: List<PlannedActivity>): List<List<DaySegment>> =
+        days.mapIndexed { i, plan ->
+            val previous = if (i == 0) before else days[i - 1]
+            val carried = previous.filter { it.end > 24 * 60 }
+                .map { DaySegment(it, 0, it.end - 24 * 60, continued = true) }
+            carried + plan.map { DaySegment(it, it.start, it.end.coerceAtMost(24 * 60), continued = false) }
+        }
 }

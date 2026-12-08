@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eduardo.horarios.R
 import com.eduardo.horarios.data.PlannedActivity
+import com.eduardo.horarios.data.Planner
 import com.eduardo.horarios.durationLabel
 import com.eduardo.horarios.ui.theme.DefaultStatusBarIcons
 import androidx.compose.material.icons.rounded.Share
@@ -66,6 +67,9 @@ fun WeekScreen(
         (0..6).map { d -> state.plan(state.weekStart.plusDays(d.toLong())).filter { !it.skipped } }
     }
     val totalMin = days.flatten().sumOf { it.end - it.start }
+    val segments = remember(days, state.activities, state.overrides, state.weekStart) {
+        Planner.segments(days, state.plan(state.weekStart.minusDays(1)).filter { !it.skipped })
+    }
     val todayIndex = if (state.isCurrentWeek) today.dayOfWeek.value - 1 else null
 
     Scaffold(
@@ -131,7 +135,7 @@ fun WeekScreen(
                         },
                     ) {
                         WeekGrid(
-                            days = days,
+                            days = segments,
                             today = todayIndex,
                             nowMinute = nowMinute,
                             onActivityClick = { sheetFor = it },

@@ -7,6 +7,7 @@ import com.eduardo.horarios.HorariosApp
 import com.eduardo.horarios.R
 import com.eduardo.horarios.data.localized
 import com.eduardo.horarios.data.Planner
+import com.eduardo.horarios.data.durationMinutes
 import java.time.LocalDate
 import com.eduardo.horarios.data.weekDays
 import kotlinx.coroutines.CoroutineScope
@@ -55,7 +56,7 @@ class ReminderReceiver : BroadcastReceiver() {
                             return@launch
                         }
                         val start = Planner.shiftedStart(activity.startMinute, today)
-                        val end = activity.endMinute + (start - activity.startMinute)
+                        val end = start + activity.durationMinutes
                         val shown = if (kind == AlarmScheduler.KIND_START) {
                             Notifications.showStart(context, activity, start, end)
                         } else {

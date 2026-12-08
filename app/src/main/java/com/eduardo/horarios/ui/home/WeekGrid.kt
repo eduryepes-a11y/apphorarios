@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.eduardo.horarios.dayShort
 import androidx.compose.ui.platform.LocalContext
 import com.eduardo.horarios.data.ActivityEntity
+import com.eduardo.horarios.data.DaySegment
+import com.eduardo.horarios.data.endsNextDay
 import com.eduardo.horarios.data.PlannedActivity
 import com.eduardo.horarios.hasDay
 import com.eduardo.horarios.hm
@@ -55,10 +57,11 @@ private val AXIS_WIDTH = 36.dp
 /**
  * Vista de cuadrícula semanal: 7 columnas (L–D) y las horas en vertical.
  * Tocar un bloque abre la actividad; tocar el nombre de un día abre la vista de ese día.
+ * Lo que pasa la medianoche se ve en dos trozos (ver Planner.segments).
  */
 @Composable
 fun WeekGrid(
-    days: List<List<PlannedActivity>>,
+    days: List<List<DaySegment>>,
     today: Int?,
     nowMinute: Int,
     onActivityClick: (PlannedActivity) -> Unit,
@@ -162,7 +165,9 @@ fun WeekGrid(
                                 val pxPerMinute = HOUR_HEIGHT.value * density / 60f
                                 val minutesDelta = (dragOffsetY / pxPerMinute).toInt()
                                 val snap = ((a.start + minutesDelta) / 5) * 5
-                                val newStart = snap.coerceIn(0, 24 * 60 - (a.end - a.start))
+                                // Lo que pasa la medianoche puede empezar a cualquier hora; lo demás tiene que acabar antes de las 24:00
+                                val latest = if (a.activity.endsNextDay) 24 * 60 - 5 else 24 * 60 - (a.end - a.start)
+                                val newStart = snap.coerceIn(0, latest)
                                 
                                 val dayDelta = (dragOffsetX / colWidthPx).roundToInt()
                                 val newDay = (d + dayDelta).coerceIn(0, 6)
@@ -184,7 +189,7 @@ fun WeekGrid(
 
 @Composable
 private fun DayColumn(
-    activities: List<PlannedActivity>,
+    activities: List<DaySegment>,
     dayIndex: Int,
     startHour: Int,
     hours: Int,
@@ -219,12 +224,13 @@ private fun DayColumn(
     ) {
         val colWidth = maxWidth
         onMeasuredWidth(colWidth.value * LocalDensity.current.density)
-        activities.forEach { a ->
-            val (lane, count) = lanes[a.activity.id] ?: (0 to 1)
-            val isDragging = dragging?.activity?.id == a.activity.id
-            val top = minutesToDp(a.start - startHour * 60)
+        activities.forEach { seg ->
+            val a = seg.planned
+            val (lane, count) = lanes[seg] ?: (0 to 1)
+            val isDragging = !seg.continued && dragging == a
+            val top = minutesToDp(seg.start - startHour * 60)
             val extraY = if (isDragging) with(LocalDensity.current) { dragOffsetY.toDp() } else 0.dp
-            val height = minutesToDp(a.end - a.start)
+            val height = minutesToDp(seg.end - seg.start)
             val width = colWidth / count
             ActivityBlock(
                 activity = a.activity,
@@ -236,7 +242,8 @@ private fun DayColumn(
                     .height(height)
                     .zIndex(if (isDragging) 10f else 0f)
                     .then(
-                        if (canDrag) Modifier.pointerInput(a.activity.id) {
+                        // El trozo de después de medianoche no se arrastra: se mueve desde el día en que empieza
+                        if (canDrag && !seg.continued) Modifier.pointerInput(a.activity.id) {
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { onDragStart(a) },
                                 onDrag = { change, dragAmount ->
@@ -316,16 +323,16 @@ private fun ActivityBlock(
 private fun minutesToDp(minutes: Int): Dp = HOUR_HEIGHT * (minutes / 60f)
 
 /** Reparte las actividades que se solapan en carriles, para dibujarlas lado a lado. */
-private fun assignLanes(items: List<PlannedActivity>): Map<Long, Pair<Int, Int>> {
-    val result = HashMap<Long, Pair<Int, Int>>()
-    val laneOf = HashMap<Long, Int>()
+private fun assignLanes(items: List<DaySegment>): Map<DaySegment, Pair<Int, Int>> {
+    val result = HashMap<DaySegment, Pair<Int, Int>>()
+    val laneOf = HashMap<DaySegment, Int>()
     val laneEnds = mutableListOf<Int>()
-    var cluster = mutableListOf<PlannedActivity>()
+    var cluster = mutableListOf<DaySegment>()
     var clusterEnd = -1
 
     fun flush() {
         val n = laneEnds.size.coerceAtLeast(1)
-        cluster.forEach { result[it.activity.id] = (laneOf[it.activity.id] ?: 0) to n }
+        cluster.forEach { result[it] = (laneOf[it] ?: 0) to n }
         cluster = mutableListOf()
         laneEnds.clear()
         clusterEnd = -1
@@ -340,7 +347,7 @@ private fun assignLanes(items: List<PlannedActivity>): Map<Long, Pair<Int, Int>>
         } else {
             laneEnds[lane] = a.end
         }
-        laneOf[a.activity.id] = lane
+        laneOf[a] = lane
         cluster.add(a)
         clusterEnd = maxOf(clusterEnd, a.end)
     }

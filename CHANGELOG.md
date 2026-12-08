@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+### Añadido
+- Actividades que pasan la medianoche, como un turno de 22:00 a 06:00: se ven, avisan y cuentan como una sola.
 
 ## [1.8.2] - 2026-12-08
 ### Corregido

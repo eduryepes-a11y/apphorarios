@@ -188,4 +188,12 @@ class StatsCalculatorTest {
         assertEquals(2, lines.size)
         assertEquals("2026-09-21,\"Leer, estudiar\",09:10,10:10,10,done,yes", lines[1])
     }
+
+    @Test
+    fun nightShiftCountsItsWholeLength() {
+        val night = act(1, "Turno de noche", 0b0000001, 22 * 60, 6 * 60)
+        assertEquals(8 * 60, StatsCalculator.weekHours(monday, listOf(night), emptyList()).totalMinutes)
+        val csv = StatsCalculator.csv(monday, monday.plusDays(6), listOf(night), emptyList(), emptyList())
+        assertEquals("2026-09-21,Turno de noche,22:00,06:00,0,planned,yes", csv.trim().lines()[1])
+    }
 }

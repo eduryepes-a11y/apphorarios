@@ -44,6 +44,7 @@ import com.eduardo.horarios.dayName
 import com.eduardo.horarios.dayNameInSentence
 import com.eduardo.horarios.durationLabel
 import com.eduardo.horarios.hm
+import com.eduardo.horarios.hmEnd
 import com.eduardo.horarios.reminderChipLabel
 import com.eduardo.horarios.ui.components.EmojiBubble
 import com.eduardo.horarios.ui.theme.paletteColor
@@ -82,7 +83,7 @@ fun ActivitySheet(
                 Column(Modifier.weight(1f)) {
                     Text(a.title, style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "${hm(planned.start)} – ${hm(planned.end)} · ${durationLabel(context, planned.end - planned.start)}",
+                        "${hm(planned.start)} – ${hmEnd(planned.end)} · ${durationLabel(context, planned.end - planned.start)}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

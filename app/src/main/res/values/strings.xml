@@ -92,6 +92,7 @@
     <string name="starts">Empieza</string>
     <string name="ends">Termina</string>
     <string name="duration_label">Duración: %1$s</string>
+    <string name="duration_next_day">Duración: %1$s · acaba al día siguiente</string>
     <string name="reminder">Aviso</string>
     <string name="notes">Notas</string>
     <string name="notes_hint">Opcional: lugar, material, detalles…</string>
@@ -105,7 +106,7 @@
     <string name="delete_activity_text">Se borrará «%1$s» de todos sus días.</string>
     <string name="error_no_title">Ponle un nombre a la actividad</string>
     <string name="error_no_days">Elige al menos un día</string>
-    <string name="error_end_before_start">La hora de fin debe ser posterior a la de inicio</string>
+    <string name="error_same_start_end">La hora de fin no puede ser igual a la de inicio</string>
     <string name="error_no_active_schedule">No hay ningún horario activo</string>
     <string name="channel_name">Recordatorios</string>
     <string name="channel_description">Avisos de las actividades de tu horario</string>

@@ -252,7 +252,7 @@ object StatsCalculator {
                 sb.append(d).append(',')
                     .append(csvField(p.activity.title)).append(',')
                     .append(hhmm(p.start)).append(',')
-                    .append(hhmm(p.end)).append(',')
+                    .append(hhmm(if (p.end > 24 * 60) p.end - 24 * 60 else p.end)).append(',')
                     .append(p.shift).append(',')
                     .append(status).append(',')
                     .append(if (p.activity.tracked) "yes" else "no").append('\n')

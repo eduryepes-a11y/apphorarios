@@ -23,6 +23,9 @@ fun Int.toggleDay(day: Int): Int = this xor (1 shl day)
 
 fun hm(minuteOfDay: Int): String = "%02d:%02d".format(minuteOfDay / 60, minuteOfDay % 60)
 
+/** Hora de fin: «06:00 +1» si acaba al día siguiente (más de 24 * 60). */
+fun hmEnd(minute: Int): String = if (minute > 24 * 60) hm(minute - 24 * 60) + " +1" else hm(minute)
+
 fun dayShort(context: Context, day: Int): String = context.resources.getStringArray(R.array.days_short)[day]
 
 fun dayName(context: Context, day: Int): String = context.resources.getStringArray(R.array.days_long)[day]
