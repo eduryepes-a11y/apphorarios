@@ -8,6 +8,9 @@ import com.eduardo.horarios.R
 import com.eduardo.horarios.data.BackupFormat
 import com.eduardo.horarios.data.HorariosFile
 import com.eduardo.horarios.data.HorariosRepository
+import com.eduardo.horarios.data.IcsImporter
+import com.eduardo.horarios.data.ScheduleExport
+import com.eduardo.horarios.data.localized
 import com.eduardo.horarios.data.InvalidFileException
 import com.eduardo.horarios.data.ScheduleEntity
 import com.eduardo.horarios.data.ShareCode
@@ -44,7 +47,20 @@ object BackupIO {
             if (data.size > MAX_BYTES) throw InvalidFileException()
             data
         } ?: throw InvalidFileException()
-        BackupFormat.parse(bytes.toString(Charsets.UTF_8))
+        val text = bytes.toString(Charsets.UTF_8)
+        if (text.trimStart('\uFEFF', ' ', '\r', '\n').startsWith("BEGIN:VCALENDAR", ignoreCase = true)) {
+            // Calendario .ics: un horario nuevo con sus eventos
+            val ics = IcsImporter.parse(text, LocalDate.now())
+            val schedule = ScheduleExport(
+                name = ics.calendarName ?: context.localized().getString(R.string.calendar_default_name),
+                emoji = "📅",
+                colorIndex = 0,
+                isActive = false,
+                activities = ics.activities,
+            )
+            return@withContext HorariosFile(HorariosFile.KIND_CALENDAR, listOf(schedule), skipped = ics.skipped)
+        }
+        BackupFormat.parse(text)
     }
 
     /** Abre el menú de compartir de Android con el horario como archivo .json. */

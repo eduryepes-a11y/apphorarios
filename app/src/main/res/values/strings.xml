@@ -227,6 +227,9 @@
     <string name="import_replace">Reemplazar todo</string>
     <string name="import_schedule_title">Importar «%1$s»</string>
     <string name="import_button">Importar</string>
+    <string name="calendar_default_name">Calendario</string>
+    <string name="import_calendar_text">Se creará un horario nuevo con los eventos que elijas.</string>
+    <string name="import_calendar_empty">Este calendario no tiene eventos que se puedan pasar a actividades.</string>
     <string name="import_invalid_title">Archivo no válido</string>
     <string name="import_invalid_text">Este archivo no es un horario ni una copia de seguridad de Horaria.</string>
     <string name="stats_no_schedule">Activa un horario para ver tus estadísticas.</string>
@@ -499,6 +502,11 @@
         <item quantity="one">%d horario importado ✓</item>
         <item quantity="many">%d horarios importados ✓</item>
         <item quantity="other">%d horarios importados ✓</item>
+    </plurals>
+    <plurals name="import_calendar_skipped">
+        <item quantity="one">%d evento no se puede importar (de todo el día, de varios días o que no se repite cada semana).</item>
+        <item quantity="many">%d eventos no se pueden importar (de todo el día, de varios días o que no se repiten cada semana).</item>
+        <item quantity="other">%d eventos no se pueden importar (de todo el día, de varios días o que no se repiten cada semana).</item>
     </plurals>
     <plurals name="import_schedule_text">
         <item quantity="one">Se añadirá a tus horarios con %d actividad.</item>
