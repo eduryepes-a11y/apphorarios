@@ -74,7 +74,7 @@ object IcsImporter {
     /** Une las líneas partidas (las que empiezan por espacio o tabulador siguen la anterior). */
     private fun unfold(text: String): List<String> {
         val out = mutableListOf<String>()
-        for (raw in text.removePrefix("﻿").split("\r\n", "\n", "\r")) {
+        for (raw in text.removePrefix("\uFEFF").split("\r\n", "\n", "\r")) {
             if ((raw.startsWith(" ") || raw.startsWith("\t")) && out.isNotEmpty()) {
                 out[out.lastIndex] = out.last() + raw.substring(1)
             } else {
