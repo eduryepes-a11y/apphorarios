@@ -227,6 +227,9 @@
     <string name="import_replace">Replace all</string>
     <string name="import_schedule_title">Import “%1$s”</string>
     <string name="import_button">Import</string>
+    <string name="calendar_default_name">Calendar</string>
+    <string name="import_calendar_text">A new schedule will be created with the events you choose.</string>
+    <string name="import_calendar_empty">This calendar has no events that can be turned into activities.</string>
     <string name="import_invalid_title">Invalid file</string>
     <string name="import_invalid_text">This file isn\'t a Horaria schedule or backup.</string>
     <string name="stats_no_schedule">Activate a schedule to see your statistics.</string>
@@ -492,6 +495,10 @@
     <plurals name="import_done">
         <item quantity="one">%d schedule imported ✓</item>
         <item quantity="other">%d schedules imported ✓</item>
+    </plurals>
+    <plurals name="import_calendar_skipped">
+        <item quantity="one">%d event can\'t be imported (all-day, several days long or not repeating weekly).</item>
+        <item quantity="other">%d events can\'t be imported (all-day, several days long or not repeating weekly).</item>
     </plurals>
     <plurals name="import_schedule_text">
         <item quantity="one">It will be added to your schedules with %d activity.</item>

@@ -41,12 +41,17 @@ data class HorariosFile(
     val schedules: List<ScheduleExport>,
     /** Ajuste de las letras de las semanas alternas (solo en copias de seguridad). */
     val weekOffsets: Map<Int, Int>? = null,
+    /** Eventos de un calendario .ics que no se han podido pasar a actividades. */
+    val skipped: Int = 0,
 ) {
     val isBackup: Boolean get() = kind == KIND_BACKUP
+    val isCalendar: Boolean get() = kind == KIND_CALENDAR
 
     companion object {
         const val KIND_BACKUP = "backup"
         const val KIND_SCHEDULE = "schedule"
+        /** Leído de un .ics (no es un formato de archivo de Horaria). */
+        const val KIND_CALENDAR = "calendar"
     }
 }
 
