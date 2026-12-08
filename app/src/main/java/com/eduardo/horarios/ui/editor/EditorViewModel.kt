@@ -116,10 +116,13 @@ class EditorViewModel(
         error = null
     }
 
-    /** Al cambiar la hora de inicio, mantiene la duración si la de fin queda antes. */
+    /**
+     * Al cambiar la hora de inicio, mantiene la duración si la de fin queda antes.
+     * Si ya acababa al día siguiente (turno de noche), la hora de fin no cambia.
+     */
     fun setStart(minute: Int) = update {
         val duration = (endMinute - startMinute).coerceAtLeast(30)
-        val newEnd = if (endMinute <= minute) (minute + duration).coerceAtMost(23 * 60 + 59) else endMinute
+        val newEnd = if (endMinute >= startMinute && endMinute <= minute) (minute + duration).coerceAtMost(23 * 60 + 59) else endMinute
         copy(startMinute = minute, endMinute = newEnd)
     }
 
@@ -136,7 +139,8 @@ class EditorViewModel(
         error = when {
             f.title.isBlank() -> R.string.error_no_title
             !f.oneOff && !f.rotation && f.daysMask == 0 -> R.string.error_no_days
-            f.endMinute <= f.startMinute -> R.string.error_end_before_start
+            // Si la de fin es anterior a la de inicio, acaba al día siguiente
+            f.endMinute == f.startMinute -> R.string.error_same_start_end
             else -> null
         }
         if (error != null) return

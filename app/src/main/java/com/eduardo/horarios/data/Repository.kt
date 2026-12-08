@@ -121,11 +121,9 @@ class HorariosRepository(
     suspend fun getOverrides(fromDay: Long, toDay: Long): List<OverrideEntity> =
         scheduleDao.getActive()?.let { overrideDao.getRange(it.id, fromDay, toDay) } ?: emptyList()
 
-    /** Plan de hoy del horario activo (con excepciones y retrasos). */
-    suspend fun todayPlan(): List<PlannedActivity> {
-        val today = LocalDate.now()
-        return Planner.plan(today, getActiveActivities(), getOverrides(today.toEpochDay(), today.toEpochDay()))
-    }
+    /** Plan de un día del horario activo (con excepciones y retrasos). */
+    suspend fun planFor(date: LocalDate): List<PlannedActivity> =
+        Planner.plan(date, getActiveActivities(), getOverrides(date.toEpochDay(), date.toEpochDay()))
 
     /** Saltar (o recuperar) una actividad solo el día [epochDay]. */
     suspend fun setSkipped(activity: ActivityEntity, epochDay: Long, skipped: Boolean) {

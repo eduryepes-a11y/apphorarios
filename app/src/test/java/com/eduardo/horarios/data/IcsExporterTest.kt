@@ -88,6 +88,14 @@ class IcsExporterTest {
     }
 
     @Test
+    fun nightShiftEndsTheNextMorning() {
+        val night = act(1, "Turno de noche", 0b0000001, 22 * 60, 6 * 60)
+        val ev = events(export(monday, sunday, listOf(night)))
+        assertEquals(listOf("20260928T220000"), ev.map { it["DTSTART"] })
+        assertEquals(listOf("20260929T060000"), ev.map { it["DTEND"] })
+    }
+
+    @Test
     fun summaryIsEscapedAndUidsAreUnique() {
         val a = act(1, "Leer, estudiar; repasar", 0b1111111, 8 * 60, 9 * 60)
         val ev = events(export(monday, sunday, listOf(a)))

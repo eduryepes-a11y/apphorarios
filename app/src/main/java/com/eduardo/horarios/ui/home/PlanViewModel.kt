@@ -15,6 +15,8 @@ import com.eduardo.horarios.data.PlannedActivity
 import com.eduardo.horarios.data.Planner
 import com.eduardo.horarios.data.ScheduleEntity
 import com.eduardo.horarios.data.WeekParity
+import com.eduardo.horarios.data.durationMinutes
+import com.eduardo.horarios.data.endsNextDay
 import com.eduardo.horarios.nowMinuteOfDay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,8 +90,9 @@ class PlanViewModel(private val repo: HorariosRepository) : ViewModel() {
         .map { it.with(DayOfWeek.MONDAY) }
         .distinctUntilChanged()
         .flatMapLatest { ws ->
-            val from = ws.toEpochDay()
-            val to = from + 6
+            val to = ws.toEpochDay() + 6
+            // También el día anterior, por lo que pasa la medianoche
+            val from = ws.toEpochDay() - 1
             // Las letras de las semanas alternas también cambian lo que toca cada día
             combine(repo.completionsBetween(from, to), repo.overridesBetween(from, to), WeekParity.offsets) { c, o, off ->
                 WeekData(ws, c, o, off)
@@ -145,11 +148,12 @@ class PlanViewModel(private val repo: HorariosRepository) : ViewModel() {
         weekStart: java.time.LocalDate,
     ) {
         val activity = planned.activity
-        val duration = activity.endMinute - activity.startMinute
+        val newEnd = newStartMinute + activity.durationMinutes
         val oldDayIndex = planned.date.dayOfWeek.value - 1
         var updated = activity.copy(
             startMinute = newStartMinute,
-            endMinute = (newStartMinute + duration).coerceAtMost(24 * 60),
+            // Si pasa la medianoche, sigue acabando al día siguiente
+            endMinute = if (activity.endsNextDay && newEnd > 24 * 60) newEnd - 24 * 60 else newEnd.coerceAtMost(24 * 60),
         )
         // Si cambió de día, actualizar daysMask o onDate
         if (newDayIndex != oldDayIndex) {

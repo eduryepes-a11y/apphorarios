@@ -92,6 +92,7 @@
     <string name="starts">Starts</string>
     <string name="ends">Ends</string>
     <string name="duration_label">Duration: %1$s</string>
+    <string name="duration_next_day">Duration: %1$s · ends the next day</string>
     <string name="reminder">Reminder</string>
     <string name="notes">Notes</string>
     <string name="notes_hint">Optional: place, things to bring, details…</string>
@@ -105,7 +106,7 @@
     <string name="delete_activity_text">“%1$s” will be removed from all its days.</string>
     <string name="error_no_title">Give the activity a name</string>
     <string name="error_no_days">Pick at least one day</string>
-    <string name="error_end_before_start">The end time must be after the start time</string>
+    <string name="error_same_start_end">The end time can\'t be the same as the start time</string>
     <string name="error_no_active_schedule">There\'s no active schedule</string>
     <string name="channel_name">Reminders</string>
     <string name="channel_description">Reminders for the activities in your schedule</string>

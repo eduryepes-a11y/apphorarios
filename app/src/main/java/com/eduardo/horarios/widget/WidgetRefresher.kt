@@ -61,18 +61,18 @@ object WidgetRefresher {
 
         val repo = (context.applicationContext as HorariosApp).repository
         val now = nowMinuteOfDay()
-        val nextBoundary = repo.todayPlan()
-            .filter { !it.skipped }
-            .flatMap { listOf(it.start, it.end) }
+        val today = LocalDate.now()
+        // Inicios y finales de hoy, el final de lo de ayer que pasa la medianoche y, si no hay nada antes, las 00:01
+        val nextBoundary = (
+            repo.planFor(today).filter { !it.skipped }.flatMap { listOf(it.start, it.end) } +
+                repo.planFor(today.minusDays(1)).filter { !it.skipped }.map { it.end - 24 * 60 } +
+                (24 * 60 + 1)
+            )
             .filter { it > now }
-            .minOrNull()
+            .min()
 
         val zone = ZoneId.systemDefault()
-        val trigger = if (nextBoundary != null) {
-            LocalDate.now().atStartOfDay(zone).plusMinutes(nextBoundary.toLong())
-        } else {
-            LocalDate.now().plusDays(1).atStartOfDay(zone).plusMinutes(1)
-        }.toInstant().toEpochMilli()
+        val trigger = today.atStartOfDay(zone).plusMinutes(nextBoundary.toLong()).toInstant().toEpochMilli()
 
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
         try {

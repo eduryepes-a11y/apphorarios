@@ -103,4 +103,57 @@ class PlannerTest {
         assertEquals(24 * 60 - 1, plan[0].start)
         assertEquals(24 * 60, plan[0].end)
     }
+
+    @Test
+    fun nightShiftEndsTheNextDay() {
+        val night = activity(id = 4, start = 22 * 60, end = 6 * 60)
+        assertTrue(night.endsNextDay)
+        assertEquals(8 * 60, night.durationMinutes)
+        assertFalse(first.endsNextDay)
+        assertEquals(60, first.durationMinutes)
+
+        val p = Planner.plan(monday, listOf(night), emptyList()).single()
+        assertEquals(22 * 60, p.start)
+        assertEquals(30 * 60, p.end)
+    }
+
+    @Test
+    fun delayedNightShiftKeepsItsLength() {
+        val night = activity(id = 4, start = 22 * 60, end = 6 * 60)
+        val p = Planner.plan(monday, listOf(night), listOf(shift(monday, from = 0, minutes = 30, id = 1))).single()
+        assertEquals(22 * 60 + 30, p.start)
+        assertEquals(30 * 60 + 30, p.end)
+    }
+
+    @Test
+    fun nightShiftFromYesterdayIsStillCurrent() {
+        val night = activity(id = 4, start = 22 * 60, end = 6 * 60)
+        val yesterday = Planner.plan(monday, listOf(night), emptyList())
+        val today = Planner.plan(monday.plusDays(1), listOf(first), emptyList())
+
+        val atFive = Planner.currentAt(today, yesterday, 5 * 60)
+        assertEquals(4L, atFive?.activity?.id)
+        assertEquals(7 * 60, atFive!!.elapsedAt(monday.plusDays(1), 5 * 60))
+        assertEquals(null, Planner.currentAt(today, yesterday, 6 * 60))
+        assertEquals(1L, Planner.currentAt(today, yesterday, 9 * 60 + 30)?.activity?.id)
+        assertEquals(4L, Planner.currentAt(yesterday, emptyList(), 23 * 60)?.activity?.id)
+    }
+
+    @Test
+    fun weekSegmentsSplitAtMidnight() {
+        val night = activity(id = 4, start = 22 * 60, end = 6 * 60, days = 0b0000001) // solo lunes
+        val sundayNight = activity(id = 5, start = 23 * 60, end = 60, days = 0b1000000) // solo domingo
+        val week = (0..6).map { Planner.plan(monday.plusDays(it.toLong()), listOf(night, first), emptyList()) }
+        val before = Planner.plan(monday.minusDays(1), listOf(sundayNight), emptyList())
+        val segments = Planner.segments(week, before)
+
+        // Lunes: lo que queda del domingo anterior, la de 9:00 y el turno hasta las 24:00
+        assertEquals(listOf(0 to 60, 9 * 60 to 10 * 60, 22 * 60 to 24 * 60), segments[0].map { it.start to it.end })
+        assertEquals(listOf(true, false, false), segments[0].map { it.continued })
+        // Martes: el turno sigue de 00:00 a 06:00
+        assertEquals(0 to 6 * 60, segments[1].first().let { it.start to it.end })
+        assertTrue(segments[1].first().continued)
+        assertEquals(4L, segments[1].first().planned.activity.id)
+        assertTrue(segments[2].none { it.continued })
+    }
 }

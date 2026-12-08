@@ -97,11 +97,13 @@ import com.eduardo.horarios.R
 import com.eduardo.horarios.data.SettingsStore
 import androidx.compose.material.icons.rounded.Close
 import com.eduardo.horarios.data.PlannedActivity
+import com.eduardo.horarios.data.Planner
 import com.eduardo.horarios.data.ScheduleEntity
 import com.eduardo.horarios.dayName
 import com.eduardo.horarios.dayShort
 import com.eduardo.horarios.durationLabel
 import com.eduardo.horarios.hm
+import com.eduardo.horarios.hmEnd
 import com.eduardo.horarios.nowMinuteOfDay
 import com.eduardo.horarios.reminderShort
 import com.eduardo.horarios.ui.components.EmojiBubble
@@ -146,6 +148,10 @@ fun TodayScreen(
     val todayPlan = remember(state.activities, state.overrides, today) {
         state.plan(today).filter { !it.skipped }
     }
+    // Lo que está en curso, también un turno de ayer que pasa la medianoche
+    val current = remember(todayPlan, state.activities, state.overrides, today, nowMinute) {
+        Planner.currentAt(todayPlan, state.plan(today.minusDays(1)).filter { !it.skipped }, nowMinute)
+    }
     val dayPlan = remember(state.activities, state.overrides, date) { state.plan(date) }
     val dayOverrides = state.dayOverrides(date)
 
@@ -179,6 +185,7 @@ fun TodayScreen(
                 Header(
                     schedule = state.schedule,
                     todayPlan = todayPlan,
+                    current = current,
                     nowMinute = nowMinute,
                     todayDelay = state.dayOverrides(today).totalShift,
                     onOpenSchedules = onOpenSchedules,
@@ -278,6 +285,7 @@ fun TodayScreen(
 private fun Header(
     schedule: ScheduleEntity?,
     todayPlan: List<PlannedActivity>,
+    current: PlannedActivity?,
     nowMinute: Int,
     todayDelay: Int,
     onOpenSchedules: () -> Unit,
@@ -334,7 +342,7 @@ private fun Header(
                 Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.change_schedule), tint = Color.White)
             }
             Spacer(Modifier.height(10.dp))
-            NowNextCard(schedule, todayPlan, nowMinute, todayDelay, onDelay)
+            NowNextCard(schedule, todayPlan, current, nowMinute, todayDelay, onDelay)
         }
     }
 }
@@ -343,12 +351,12 @@ private fun Header(
 private fun NowNextCard(
     schedule: ScheduleEntity?,
     todayPlan: List<PlannedActivity>,
+    current: PlannedActivity?,
     nowMinute: Int,
     todayDelay: Int,
     onDelay: () -> Unit,
 ) {
     val context = LocalContext.current
-    val current = todayPlan.firstOrNull { nowMinute >= it.start && nowMinute < it.end }
     val next = todayPlan.firstOrNull { it.start > nowMinute }
 
     Surface(
@@ -367,14 +375,14 @@ private fun NowNextCard(
 
                 current != null -> {
                     val total = (current.end - current.start).coerceAtLeast(1)
-                    val done = (nowMinute - current.start).coerceIn(0, total)
+                    val done = current.elapsedAt(LocalDate.now(), nowMinute).coerceIn(0, total)
                     GlassRow(
                         emoji = current.activity.emoji,
                         label = stringResource(R.string.now_label),
                         title = current.activity.title,
                         subtitle = stringResource(
                             R.string.now_subtitle,
-                            "${hm(current.start)} – ${hm(current.end)}",
+                            "${hm(current.start)} – ${hmEnd(current.end)}",
                             durationLabel(context, total - done),
                         ),
                     )
@@ -808,7 +816,7 @@ private fun TimelineRow(
         ) {
             Text(hm(planned.start), style = MaterialTheme.typography.labelLarge)
             Text(
-                hm(planned.end),
+                hmEnd(planned.end),
                 style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

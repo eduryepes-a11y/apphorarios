@@ -104,6 +104,8 @@ import com.eduardo.horarios.daysSummary
 import com.eduardo.horarios.durationLabel
 import com.eduardo.horarios.hasDay
 import com.eduardo.horarios.hm
+import com.eduardo.horarios.hmEnd
+import com.eduardo.horarios.data.durationOf
 import com.eduardo.horarios.reminderChipLabel
 import com.eduardo.horarios.toggleDay
 import com.eduardo.horarios.ui.components.ACTIVITY_EMOJIS
@@ -341,10 +343,15 @@ fun EditorScreen(
                     TimeBox(stringResource(R.string.starts), form.startMinute, accent, Modifier.weight(1f)) { pickStart = true }
                     TimeBox(stringResource(R.string.ends), form.endMinute, accent, Modifier.weight(1f)) { pickEnd = true }
                 }
-                if (form.endMinute > form.startMinute) {
+                if (form.endMinute != form.startMinute) {
+                    val duration = durationLabel(context, durationOf(form.startMinute, form.endMinute))
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        stringResource(R.string.duration_label, durationLabel(context, form.endMinute - form.startMinute)),
+                        if (form.endMinute < form.startMinute) {
+                            stringResource(R.string.duration_next_day, duration)
+                        } else {
+                            stringResource(R.string.duration_label, duration)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp),
@@ -584,7 +591,7 @@ private fun PreviewCard(form: EditorForm, accent: Color) {
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "${hm(form.startMinute)} – ${hm(form.endMinute)}",
+                    "${hm(form.startMinute)} – ${hmEnd(form.startMinute + durationOf(form.startMinute, form.endMinute))}",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.White.copy(alpha = 0.9f),
                 )
