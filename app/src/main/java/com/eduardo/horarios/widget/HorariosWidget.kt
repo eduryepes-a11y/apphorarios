@@ -112,7 +112,7 @@ data class WidgetData(
 
             return WidgetData(
                 hasSchedule = schedule != null,
-                scheduleTitle = schedule?.let { "${'$'}{it.emoji} ${'$'}{it.name}" } ?: r.getString(R.string.app_name),
+                scheduleTitle = schedule?.let { "${it.emoji} ${it.name}" } ?: r.getString(R.string.app_name),
                 dayLabel = dayName(r, today),
                 summary = summary,
                 emptyText = r.getString(if (schedule != null) R.string.widget_nothing_today else R.string.widget_open_app),
@@ -308,7 +308,7 @@ private fun ColumnScope.WeekContent(d: WidgetData, open: androidx.glance.action.
                         Text("😎", style = TextStyle(fontSize = 11.sp))
                     } else {
                         Text(
-                            text = acts.joinToString(" · ") { "${'$'}{it.activity.emoji}${hm(it.start)}" },
+                            text = acts.joinToString(" · ") { "${it.activity.emoji}${hm(it.start)}" },
                             style = TextStyle(
                                 color = if (i == 0) White else TextSecondary,
                                 fontSize = 10.sp,

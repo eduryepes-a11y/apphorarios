@@ -30,15 +30,9 @@ object IcsExporter {
         while (!date.isAfter(to)) {
             val plan = Planner.plan(date, activities, overrides).filter { !it.skipped }
             for (p in plan) {
-                val startHour = p.start / 60
-                val startMin = p.start % 60
-                val endHour = p.end / 60
-                val endMin = p.end % 60
-                val dtStart = date.atTime(startHour, startMin)
-                val dtEnd = date.atTime(
-                    endHour.coerceAtMost(23),
-                    endMin.coerceAtMost(59),
-                )
+                val dtStart = date.atStartOfDay().plusMinutes(p.start.toLong())
+                // Las 24:00 son las 00:00 del día siguiente
+                val dtEnd = date.atStartOfDay().plusMinutes(p.end.toLong())
 
                 appendLine("BEGIN:VEVENT")
                 appendLine("UID:${UUID.randomUUID()}@horaria")
