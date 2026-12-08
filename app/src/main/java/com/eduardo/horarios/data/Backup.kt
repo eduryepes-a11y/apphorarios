@@ -140,7 +140,7 @@ object BackupFormat {
                 val start = a.optInt("startMinute", -1)
                 val end = a.optInt("endMinute", -1)
                 val mask = a.optInt("daysMask", 0) and 0b1111111
-                if (title.isEmpty() || start !in 0..1439 || end !in 1..1440 || end == start || mask == 0) continue
+                if (title.isEmpty() || start !in 0..1439 || end !in 0..1440 || end == start || mask == 0) continue
                 val done = mutableListOf<Long>()
                 a.optJSONArray("doneDays")?.let { d -> for (k in 0 until d.length()) done += d.optLong(k) }
                 acts += ActivityExport(

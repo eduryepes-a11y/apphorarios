@@ -20,6 +20,7 @@ class ShareCodeTest {
             ActivityExport("Turno", "🏥", "", 0b1111111, 7 * 60, 15 * 60, 1, 0, rotStart = 20_000, rotOn = 4, rotOff = 4),
             ActivityExport("Dentista", "🦷", "", 0b0000100, 17 * 60, 18 * 60, 0, 60, onDate = 20_725, tracked = false),
             ActivityExport("Turno de noche", "🌙", "", 0b0000011, 22 * 60, 6 * 60, 4, 30),
+            ActivityExport("Hasta medianoche", "🌃", "", 0b0010000, 22 * 60, 0, 6, 10),
         ),
     )
 
