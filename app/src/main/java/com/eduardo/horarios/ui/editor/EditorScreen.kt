@@ -726,7 +726,7 @@ private fun TimeBox(label: String, minute: Int, accent: Color, modifier: Modifie
 }
 
 @Composable
-private fun TimePickerDialog(
+internal fun TimePickerDialog(
     title: String,
     initialMinute: Int,
     accent: Color,

@@ -22,6 +22,9 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EventBusy
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -31,6 +34,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,9 +54,10 @@ import com.eduardo.horarios.hm
 import com.eduardo.horarios.hmEnd
 import com.eduardo.horarios.reminderChipLabel
 import com.eduardo.horarios.ui.components.EmojiBubble
+import com.eduardo.horarios.ui.editor.TimePickerDialog
 import com.eduardo.horarios.ui.theme.paletteColor
 
-/** Hoja de acciones al tocar una actividad: hecha, saltar este día, editar. */
+/** Hoja de acciones al tocar una actividad: hecha, saltar este día, otra hora este día, editar. */
 @Composable
 fun ActivitySheet(
     planned: PlannedActivity,
@@ -57,6 +65,8 @@ fun ActivitySheet(
     canMarkDone: Boolean,
     onToggleDone: () -> Unit,
     onToggleSkip: () -> Unit,
+    onChangeTime: () -> Unit,
+    onResetTime: () -> Unit,
     onEdit: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -94,6 +104,13 @@ fun ActivitySheet(
                             color = MaterialTheme.colorScheme.tertiary,
                         )
                     }
+                    if (planned.moved) {
+                        Text(
+                            stringResource(R.string.moved_this_day),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
                 }
             }
             if (a.notes.isNotBlank()) {
@@ -122,6 +139,22 @@ fun ActivitySheet(
                 text = stringResource(if (planned.skipped) R.string.unskip_day else R.string.skip_day, dayLabel),
                 onClick = onToggleSkip,
             )
+            if (!planned.skipped) {
+                SheetAction(
+                    icon = Icons.Rounded.Schedule,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(R.string.move_day, dayLabel),
+                    onClick = onChangeTime,
+                )
+            }
+            if (planned.moved) {
+                SheetAction(
+                    icon = Icons.Rounded.Restore,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(R.string.unmove_day, dayLabel),
+                    onClick = onResetTime,
+                )
+            }
             SheetAction(
                 icon = Icons.Rounded.Edit,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -130,6 +163,58 @@ fun ActivitySheet(
             )
         }
     }
+}
+
+/**
+ * «Cambiar la hora solo este día»: primero la hora de inicio y luego la de fin
+ * (si es anterior a la de inicio, acaba al día siguiente).
+ */
+@Composable
+fun OneDayTimeDialogs(
+    planned: PlannedActivity,
+    onConfirm: (start: Int, end: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val accent = paletteColor(planned.activity.colorIndex)
+    var start by remember(planned) { mutableStateOf<Int?>(null) }
+    val chosen = start
+    if (chosen == null) {
+        TimePickerDialog(
+            title = stringResource(R.string.start_time),
+            initialMinute = planned.start,
+            accent = accent,
+            onDismiss = onDismiss,
+            onConfirm = { start = it },
+        )
+    } else {
+        TimePickerDialog(
+            title = stringResource(R.string.end_time),
+            // Misma duración que tiene ese día
+            initialMinute = (chosen + planned.end - planned.start) % (24 * 60),
+            accent = accent,
+            onDismiss = onDismiss,
+            onConfirm = { end -> if (end == chosen) onDismiss() else onConfirm(chosen, end) },
+        )
+    }
+}
+
+/** Al soltar una actividad en otra hora del mismo día: ¿solo ese día o todas las semanas? */
+@Composable
+fun MoveScopeDialog(
+    planned: PlannedActivity,
+    onOnlyThisDay: () -> Unit,
+    onEveryWeek: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val dayLabel = dayNameInSentence(context, planned.date.dayOfWeek.value - 1) + " " + planned.date.dayOfMonth
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.move_ask_title)) },
+        text = { Text(stringResource(R.string.move_ask_text, dayLabel)) },
+        confirmButton = { TextButton(onClick = onOnlyThisDay) { Text(stringResource(R.string.move_only_day)) } },
+        dismissButton = { TextButton(onClick = onEveryWeek) { Text(stringResource(R.string.move_every_week)) } },
+    )
 }
 
 @Composable

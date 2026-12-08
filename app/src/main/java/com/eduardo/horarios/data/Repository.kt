@@ -141,6 +141,24 @@ class HorariosRepository(
         scheduler.rescheduleAll()
     }
 
+    /** Cambiar la hora de una actividad solo el día [epochDay]; con [start] null vuelve a la de siempre. */
+    suspend fun setMovedTime(activity: ActivityEntity, epochDay: Long, start: Int?, end: Int) {
+        overrideDao.deleteMove(activity.scheduleId, epochDay, activity.id)
+        if (start != null) {
+            overrideDao.insert(
+                OverrideEntity(
+                    scheduleId = activity.scheduleId,
+                    epochDay = epochDay,
+                    type = OverrideEntity.TYPE_MOVE,
+                    activityId = activity.id,
+                    fromMinute = start,
+                    minutes = end,
+                )
+            )
+        }
+        scheduler.rescheduleAll()
+    }
+
     /** Marcar (o quitar) un día libre en el horario activo. */
     suspend fun setDayOff(epochDay: Long, off: Boolean) {
         val s = scheduleDao.getActive() ?: return

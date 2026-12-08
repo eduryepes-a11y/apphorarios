@@ -146,6 +146,9 @@ interface OverrideDao {
     @Query("DELETE FROM day_overrides WHERE scheduleId = :scheduleId AND epochDay = :epochDay AND type = 0 AND activityId = :activityId")
     suspend fun deleteSkip(scheduleId: Long, epochDay: Long, activityId: Long)
 
+    @Query("DELETE FROM day_overrides WHERE scheduleId = :scheduleId AND epochDay = :epochDay AND type = 2 AND activityId = :activityId")
+    suspend fun deleteMove(scheduleId: Long, epochDay: Long, activityId: Long)
+
     @Query("DELETE FROM day_overrides WHERE scheduleId = :scheduleId AND epochDay = :epochDay AND type = 0 AND activityId IS NULL")
     suspend fun deleteDayOff(scheduleId: Long, epochDay: Long)
 

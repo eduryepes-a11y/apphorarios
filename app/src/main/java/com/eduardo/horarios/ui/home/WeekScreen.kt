@@ -60,6 +60,9 @@ fun WeekScreen(
     val nowMinute = rememberNowMinute()
     val today = LocalDate.now()
     var sheetFor by remember { mutableStateOf<PlannedActivity?>(null) }
+    var changeTimeFor by remember { mutableStateOf<PlannedActivity?>(null) }
+    // Soltada a otra hora del mismo día: falta saber si solo ese día o todas las semanas
+    var pendingMove by remember { mutableStateOf<Pair<PlannedActivity, Int>?>(null) }
     val graphicsLayer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
 
@@ -144,8 +147,12 @@ fun WeekScreen(
                                 onOpenDay()
                             },
                             onActivityMoved = { planned, newStart, newDayIndex ->
-                                scope.launch {
-                                    vm.moveActivity(planned, newStart, newDayIndex, state.weekStart)
+                                if (planned.activity.onDate == null && newDayIndex == planned.date.dayOfWeek.value - 1) {
+                                    if (newStart != planned.start) pendingMove = planned to newStart
+                                } else {
+                                    scope.launch {
+                                        vm.moveActivity(planned, newStart, newDayIndex, state.weekStart)
+                                    }
                                 }
                             },
                         )
@@ -190,11 +197,44 @@ fun WeekScreen(
                 vm.setSkipped(p, !p.skipped)
                 sheetFor = null
             },
+            onChangeTime = {
+                sheetFor = null
+                changeTimeFor = p
+            },
+            onResetTime = {
+                vm.resetMovedTime(p)
+                sheetFor = null
+            },
             onEdit = {
                 sheetFor = null
                 onEditActivity(p.activity.id)
             },
             onDismiss = { sheetFor = null },
+        )
+    }
+    pendingMove?.let { (p, newStart) ->
+        MoveScopeDialog(
+            planned = p,
+            onOnlyThisDay = {
+                val end = newStart + (p.end - p.start)
+                vm.moveOnlyThisDay(p, newStart, if (end > 24 * 60) end - 24 * 60 else end)
+                pendingMove = null
+            },
+            onEveryWeek = {
+                scope.launch { vm.moveActivity(p, newStart, p.date.dayOfWeek.value - 1, state.weekStart) }
+                pendingMove = null
+            },
+            onDismiss = { pendingMove = null },
+        )
+    }
+    changeTimeFor?.let { p ->
+        OneDayTimeDialogs(
+            planned = p,
+            onConfirm = { start, end ->
+                vm.moveOnlyThisDay(p, start, end)
+                changeTimeFor = null
+            },
+            onDismiss = { changeTimeFor = null },
         )
     }
 }

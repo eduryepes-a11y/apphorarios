@@ -99,6 +99,8 @@ data class CompletionEntity(
  * Cambio puntual en un día concreto del horario:
  * - [TYPE_SKIP]: saltar una actividad ([activityId]) o el día entero ([activityId] = null → día libre).
  * - [TYPE_SHIFT]: retrasar [minutes] las actividades que empiezan a partir de [fromMinute].
+ * - [TYPE_MOVE]: cambiar la hora de una actividad ([activityId]) solo ese día: empieza en [fromMinute]
+ *   y acaba en [minutes] (minutos desde las 00:00; si es anterior al inicio, acaba al día siguiente).
  */
 @Entity(tableName = "day_overrides", indices = [Index("epochDay")])
 data class OverrideEntity(
@@ -113,5 +115,6 @@ data class OverrideEntity(
     companion object {
         const val TYPE_SKIP = 0
         const val TYPE_SHIFT = 1
+        const val TYPE_MOVE = 2
     }
 }

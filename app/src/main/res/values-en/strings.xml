@@ -254,6 +254,13 @@
     <string name="undo">Undo</string>
     <string name="skip_day">Skip it on %1$s</string>
     <string name="unskip_day">Do it again on %1$s</string>
+    <string name="move_day">Change the time only on %1$s</string>
+    <string name="unmove_day">Back to the usual time on %1$s</string>
+    <string name="moved_this_day">Different time this day only</string>
+    <string name="move_ask_title">Only this day?</string>
+    <string name="move_ask_text">You can change the time only on %1$s or every week.</string>
+    <string name="move_only_day">Only this day</string>
+    <string name="move_every_week">Every week</string>
     <string name="skipped_this_day">Skipped this day</string>
     <string name="log_skipped">%1$s for %2$s: skipped just this day</string>
     <string name="running_late">Running late</string>

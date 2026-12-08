@@ -254,6 +254,13 @@
     <string name="undo">Deshacer</string>
     <string name="skip_day">No hacerla el %1$s</string>
     <string name="unskip_day">Volver a hacerla el %1$s</string>
+    <string name="move_day">Cambiar la hora solo el %1$s</string>
+    <string name="unmove_day">Volver a la hora de siempre el %1$s</string>
+    <string name="moved_this_day">Otra hora solo este día</string>
+    <string name="move_ask_title">¿Solo este día?</string>
+    <string name="move_ask_text">Puedes cambiar la hora solo el %1$s o en todas las semanas.</string>
+    <string name="move_only_day">Solo este día</string>
+    <string name="move_every_week">Todas las semanas</string>
     <string name="skipped_this_day">No toca este día</string>
     <string name="log_skipped">%1$s de %2$s: omitida solo este día</string>
     <string name="running_late">Voy con retraso</string>
