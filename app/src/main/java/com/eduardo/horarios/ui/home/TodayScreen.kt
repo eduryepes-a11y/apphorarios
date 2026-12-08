@@ -156,6 +156,7 @@ fun TodayScreen(
     val dayOverrides = state.dayOverrides(date)
 
     var sheetFor by remember { mutableStateOf<PlannedActivity?>(null) }
+    var changeTimeFor by remember { mutableStateOf<PlannedActivity?>(null) }
     var showDelay by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -254,11 +255,29 @@ fun TodayScreen(
                 vm.setSkipped(p, !p.skipped)
                 sheetFor = null
             },
+            onChangeTime = {
+                sheetFor = null
+                changeTimeFor = p
+            },
+            onResetTime = {
+                vm.resetMovedTime(p)
+                sheetFor = null
+            },
             onEdit = {
                 sheetFor = null
                 onEditActivity(p.activity.id)
             },
             onDismiss = { sheetFor = null },
+        )
+    }
+    changeTimeFor?.let { p ->
+        OneDayTimeDialogs(
+            planned = p,
+            onConfirm = { start, end ->
+                vm.moveOnlyThisDay(p, start, end)
+                changeTimeFor = null
+            },
+            onDismiss = { changeTimeFor = null },
         )
     }
     if (showDelay) {
@@ -909,10 +928,12 @@ private fun ActivityCard(
                         planned.skipped -> stringResource(R.string.skipped_this_day)
                         planned.shift != 0 -> durationLabel(context, planned.end - planned.start) + " · " +
                             stringResource(R.string.delayed_by, durationLabel(context, planned.shift))
+                        planned.moved -> durationLabel(context, planned.end - planned.start) + " · " +
+                            stringResource(R.string.moved_this_day)
                         else -> durationLabel(context, planned.end - planned.start)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (planned.shift != 0 && !planned.skipped) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if ((planned.shift != 0 || planned.moved) && !planned.skipped) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (activity.notes.isNotBlank() && !planned.skipped) {
                     Text(

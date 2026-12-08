@@ -94,6 +94,8 @@ data class PlannedActivity(
     val end: Int,
     val skipped: Boolean,
     val shift: Int,
+    /** Tiene otra hora solo este día ([OverrideEntity.TYPE_MOVE]). */
+    val moved: Boolean = false,
 ) {
     val epochDay: Long get() = date.toEpochDay()
 
@@ -119,6 +121,8 @@ data class DayOverrides(
     val skipped: Set<Long> = emptySet(),
     /** (a partir de qué minuto, cuántos minutos), en el orden en que se hicieron. */
     val shifts: List<Pair<Int, Int>> = emptyList(),
+    /** Actividad → (inicio, fin) que tiene solo este día. */
+    val moved: Map<Long, Pair<Int, Int>> = emptyMap(),
 ) {
     val totalShift: Int get() = shifts.sumOf { it.second }
 }
@@ -132,6 +136,8 @@ object Planner {
             dayOff = day.any { it.type == OverrideEntity.TYPE_SKIP && it.activityId == null },
             skipped = day.filter { it.type == OverrideEntity.TYPE_SKIP }.mapNotNull { it.activityId }.toSet(),
             shifts = day.filter { it.type == OverrideEntity.TYPE_SHIFT }.sortedBy { it.id }.map { it.fromMinute to it.minutes },
+            moved = day.filter { it.type == OverrideEntity.TYPE_MOVE && it.activityId != null }.sortedBy { it.id }
+                .associate { it.activityId!! to (it.fromMinute to it.minutes) },
         )
     }
 
@@ -144,23 +150,34 @@ object Planner {
 
     fun isSkipped(activityId: Long, o: DayOverrides): Boolean = o.dayOff || activityId in o.skipped
 
+    /**
+     * Inicio y fin de [a] un día con los cambios [o]: la hora de ese día (si se cambió) y los retrasos.
+     * El fin pasa de 24 * 60 si acaba al día siguiente.
+     */
+    fun timesFor(a: ActivityEntity, o: DayOverrides): Pair<Int, Int> {
+        val (baseStart, baseEnd) = o.moved[a.id] ?: (a.startMinute to a.endMinute)
+        val start = shiftedStart(baseStart, o).coerceAtMost(24 * 60 - 1)
+        val shift = start - baseStart
+        // Las que pasan la medianoche acaban al día siguiente; las demás, como mucho a las 24:00
+        val end = if (baseEnd < baseStart) start + durationOf(baseStart, baseEnd) else (baseEnd + shift).coerceIn(start + 1, 24 * 60)
+        return start to end
+    }
+
     /** Actividades de [date], ordenadas por hora, con excepciones y retrasos aplicados. */
     fun plan(date: LocalDate, activities: List<ActivityEntity>, overrides: List<OverrideEntity>): List<PlannedActivity> {
         val o = overridesFor(date.toEpochDay(), overrides)
         return activities
             .filter { it.occursOn(date) }
             .map { a ->
-                val start = shiftedStart(a.startMinute, o).coerceAtMost(24 * 60 - 1)
-                val shift = start - a.startMinute
-                // Las que pasan la medianoche acaban al día siguiente; las demás, como mucho a las 24:00
-                val end = if (a.endsNextDay) start + a.durationMinutes else (a.endMinute + shift).coerceIn(start + 1, 24 * 60)
+                val (start, end) = timesFor(a, o)
                 PlannedActivity(
                     activity = a,
                     date = date,
                     start = start,
                     end = end,
                     skipped = isSkipped(a.id, o),
-                    shift = shift,
+                    shift = start - (o.moved[a.id]?.first ?: a.startMinute),
+                    moved = a.id in o.moved,
                 )
             }
             .sortedBy { it.start }

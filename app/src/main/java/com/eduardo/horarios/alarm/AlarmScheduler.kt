@@ -246,7 +246,7 @@ class AlarmScheduler(
                 val zone = ZoneId.systemDefault()
                 val o = Planner.overridesFor(epochDay, overrides)
                 if (Planner.isSkipped(activity.id, o)) return NO_ALARM.toLong()
-                val start = Planner.shiftedStart(activity.startMinute, o)
+                val start = Planner.timesFor(activity, o).first
                 val minute = if (kind == KIND_START) start else start - activity.reminderMinutes
                 val millis = LocalDate.ofEpochDay(epochDay).atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
                 return if (millis > after) millis else NO_ALARM.toLong()
@@ -262,7 +262,7 @@ class AlarmScheduler(
                 if (date.dayOfWeek.value - 1 != day || !activity.occursOn(date)) continue
                 val o = Planner.overridesFor(date.toEpochDay(), overrides)
                 if (Planner.isSkipped(activity.id, o)) continue
-                val start = Planner.shiftedStart(activity.startMinute, o)
+                val start = Planner.timesFor(activity, o).first
                 val minute = if (kind == KIND_START) start else start - activity.reminderMinutes
                 val millis = date.atStartOfDay(zone).plusMinutes(minute.toLong()).toInstant().toEpochMilli()
                 if (millis > after) return millis

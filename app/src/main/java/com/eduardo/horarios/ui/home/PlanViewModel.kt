@@ -127,6 +127,16 @@ class PlanViewModel(private val repo: HorariosRepository) : ViewModel() {
         viewModelScope.launch { repo.setSkipped(p.activity, p.epochDay, skipped) }
     }
 
+    /** Otra hora para [p] solo ese día. */
+    fun moveOnlyThisDay(p: PlannedActivity, start: Int, end: Int) {
+        viewModelScope.launch { repo.setMovedTime(p.activity, p.epochDay, start, end) }
+    }
+
+    /** Vuelve a la hora de siempre ese día. */
+    fun resetMovedTime(p: PlannedActivity) {
+        viewModelScope.launch { repo.setMovedTime(p.activity, p.epochDay, null, 0) }
+    }
+
     fun setDayOff(date: LocalDate, off: Boolean) {
         viewModelScope.launch { repo.setDayOff(date.toEpochDay(), off) }
     }

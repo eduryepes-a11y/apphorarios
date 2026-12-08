@@ -156,4 +156,46 @@ class PlannerTest {
         assertEquals(4L, segments[1].first().planned.activity.id)
         assertTrue(segments[2].none { it.continued })
     }
+
+    private fun move(day: LocalDate, activityId: Long, start: Int, end: Int, id: Long) =
+        OverrideEntity(id = id, scheduleId = 1, epochDay = day.toEpochDay(), type = OverrideEntity.TYPE_MOVE, activityId = activityId, fromMinute = start, minutes = end)
+
+    @Test
+    fun movedTimeOnlyChangesThatActivityAndDay() {
+        val overrides = listOf(move(monday, activityId = 1, start = 15 * 60, end = 16 * 60 + 30, id = 1))
+        val plan = Planner.plan(monday, activities, overrides)
+        val a = plan.first { it.activity.id == 1L }
+        assertEquals(15 * 60, a.start)
+        assertEquals(16 * 60 + 30, a.end)
+        assertTrue(a.moved)
+        assertEquals(0, a.shift)
+        assertEquals(listOf(2L, 1L), plan.map { it.activity.id }) // ahora va después de la de las 11
+        assertFalse(plan.first { it.activity.id == 2L }.moved)
+
+        val tuesday = Planner.plan(monday.plusDays(1), activities, overrides).first { it.activity.id == 1L }
+        assertEquals(9 * 60, tuesday.start)
+        assertFalse(tuesday.moved)
+    }
+
+    @Test
+    fun movedTimeCanCrossMidnightAndStillBeDelayed() {
+        val overrides = listOf(
+            move(monday, activityId = 2, start = 23 * 60, end = 60, id = 1),
+            shift(monday, from = 20 * 60, minutes = 15, id = 2),
+        )
+        val p = Planner.plan(monday, listOf(second), overrides).single()
+        assertEquals(23 * 60 + 15, p.start)
+        assertEquals(25 * 60 + 15, p.end)
+        assertEquals(15, p.shift)
+        assertTrue(p.moved)
+    }
+
+    @Test
+    fun latestMoveWins() {
+        val overrides = listOf(
+            move(monday, activityId = 1, start = 15 * 60, end = 16 * 60, id = 1),
+            move(monday, activityId = 1, start = 17 * 60, end = 18 * 60, id = 2),
+        )
+        assertEquals(17 * 60, Planner.plan(monday, listOf(first), overrides).single().start)
+    }
 }

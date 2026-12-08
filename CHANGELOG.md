@@ -7,6 +7,7 @@ Las notas completas, en español e inglés, están en cada [Release](https://git
 ## [Sin publicar]
 ### Añadido
 - Actividades que pasan la medianoche, como un turno de 22:00 a 06:00: se ven, avisan y cuentan como una sola.
+- Cambiar la hora de una actividad solo un día, desde la actividad o arrastrándola en Semana.
 
 ## [1.8.2] - 2026-12-08
 ### Corregido
