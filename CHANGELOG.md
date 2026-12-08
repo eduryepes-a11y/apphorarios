@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+
+## [1.9.0] - 2026-12-08
 ### Añadido
 - Actividades que pasan la medianoche, como un turno de 22:00 a 06:00: se ven, avisan y cuentan como una sola.
 - Cambiar la hora de una actividad solo un día, desde la actividad o arrastrándola en Semana.
@@ -119,7 +121,8 @@ Las notas completas, en español e inglés, están en cada [Release](https://git
 ### Añadido
 - Primera versión: varios horarios, avisos, vista día y semana, y widget.
 
-[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.8.2...HEAD
+[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.9.0
 [1.8.2]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.2
 [1.8.1]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.1
 [1.8.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.0
