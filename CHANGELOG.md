@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+
+## [1.8.2] - 2026-12-08
 ### Corregido
 - El widget mostraba «${it.emoji} ${it.name}» en vez del nombre del horario, y algo parecido en la vista de la semana.
 - Al exportar a calendario, las actividades que acaban a las 24:00 salían acabando a las 23:00.
@@ -113,6 +115,7 @@ Las notas completas, en español e inglés, están en cada [Release](https://git
 ### Añadido
 - Primera versión: varios horarios, avisos, vista día y semana, y widget.
 
-[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.8.1...HEAD
+[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.2
 [1.8.1]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.1
 [1.8.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.0
