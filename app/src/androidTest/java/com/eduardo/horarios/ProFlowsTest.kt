@@ -43,9 +43,12 @@ class ProFlowsTest {
 
     private val repo get() = T.app.repository
 
-    private fun setPro(active: Boolean) = runBlocking {
-        Pro.setForTests(active)
-        repo.enforceFreeLimits()
+    private fun setPro(active: Boolean) {
+        // En el hilo principal, como en la app: en las pruebas, quien escucha a Pro y a Paywall se
+        // ejecuta en el hilo que cambia el valor, y desde el hilo de la prueba la pantalla a veces
+        // no se entera (la hoja de Pro se quedaba abierta en API 34, issue 48)
+        T.onMain { Pro.setForTests(active) }
+        runBlocking { repo.enforceFreeLimits() }
     }
 
     private fun activity(scheduleId: Long, title: String, parity: Int = 0, reminder: Int = 10) = ActivityEntity(
