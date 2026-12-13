@@ -52,6 +52,7 @@ fun WeekScreen(
     onOpenDay: () -> Unit,
     onAddActivity: (day: Int) -> Unit,
     onEditActivity: (id: Long) -> Unit,
+    onShowMonth: () -> Unit,
     vm: PlanViewModel = viewModel(factory = PlanViewModel.Factory),
 ) {
     DefaultStatusBarIcons()
@@ -99,16 +100,22 @@ fun WeekScreen(
             contentPadding = PaddingValues(bottom = 96.dp),
         ) {
             item {
-                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
-                    Text(stringResource(R.string.view_week), style = MaterialTheme.typography.headlineSmall)
-                    state.schedule?.let {
-                        Text(
-                            "${it.emoji} ${it.name}" +
-                                if (totalMin > 0) " · " + stringResource(R.string.week_scheduled, durationLabel(context, totalMin)) else "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                Row(
+                    Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.view_week), style = MaterialTheme.typography.headlineSmall)
+                        state.schedule?.let {
+                            Text(
+                                "${it.emoji} ${it.name}" +
+                                    if (totalMin > 0) " · " + stringResource(R.string.week_scheduled, durationLabel(context, totalMin)) else "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
+                    CalendarModeSwitch(month = false, onChange = { if (it) onShowMonth() })
                 }
                 WeekNavigator(
                     weekStart = state.weekStart,

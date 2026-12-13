@@ -15,6 +15,7 @@ import com.eduardo.horarios.data.PlannedActivity
 import com.eduardo.horarios.data.Planner
 import com.eduardo.horarios.data.ScheduleEntity
 import com.eduardo.horarios.data.WeekParity
+import com.eduardo.horarios.data.alternateCycleOf
 import com.eduardo.horarios.data.durationMinutes
 import com.eduardo.horarios.data.endsNextDay
 import com.eduardo.horarios.nowMinuteOfDay
@@ -73,11 +74,7 @@ data class PlanState(
      * Ciclo de semanas alternas del horario (2, 3 o 4) para mostrar si la semana es A, B…
      * null si no hay actividades alternas o si mezclan ciclos distintos.
      */
-    val alternateCycle: Int? get() = activities
-        .filter { it.weekParity != 0 && it.onDate == null && it.rotStart == null }
-        .map { it.weekCycle }
-        .distinct()
-        .singleOrNull()
+    val alternateCycle: Int? get() = alternateCycleOf(activities)
     fun dayOverrides(d: LocalDate): DayOverrides = Planner.overridesFor(d.toEpochDay(), overrides)
     fun isDone(p: PlannedActivity): Boolean = (p.activity.id to p.epochDay) in done
     val isCurrentWeek: Boolean get() = weekStart == LocalDate.now().with(DayOfWeek.MONDAY)

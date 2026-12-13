@@ -250,6 +250,11 @@
     <string name="this_week">This week</string>
     <string name="today">Today</string>
     <string name="week_hint">Tap a day to see it in detail, or an activity to see its options.</string>
+    <string name="view_month">Month</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="month_day_off">Off</string>
+    <string name="month_hint">Only what changes shows here: one-off activities, shifts, one-day changes and days off. Your regular week is in Week. Tap a day to see all of it.</string>
     <string name="mark_day_off">Mark as day off</string>
     <string name="remove_day_off">Remove day off</string>
     <string name="day_off_title">Day off 🌴</string>

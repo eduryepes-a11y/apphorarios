@@ -137,6 +137,9 @@ interface OverrideDao {
     @Query("SELECT * FROM day_overrides WHERE scheduleId = :scheduleId AND epochDay BETWEEN :fromDay AND :toDay ORDER BY id ASC")
     fun observeRange(scheduleId: Long, fromDay: Long, toDay: Long): Flow<List<OverrideEntity>>
 
+    @Query("SELECT * FROM day_overrides WHERE epochDay BETWEEN :fromDay AND :toDay ORDER BY id ASC")
+    fun observeRangeAll(fromDay: Long, toDay: Long): Flow<List<OverrideEntity>>
+
     @Query("SELECT * FROM day_overrides WHERE scheduleId = :scheduleId AND epochDay BETWEEN :fromDay AND :toDay ORDER BY id ASC")
     suspend fun getRange(scheduleId: Long, fromDay: Long, toDay: Long): List<OverrideEntity>
 
