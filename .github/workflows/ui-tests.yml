@@ -59,7 +59,8 @@ jobs:
       - name: Volcado de las pruebas que fallan
         if: failure()
         run: |
-          for f in $(find app/build/outputs -name 'FALLO_*.txt' 2>/dev/null); do
+          # Sin separar por espacios: la carpeta del emulador se llama «emulator-5554 - 14»
+          find app/build/outputs -name 'FALLO_*.txt' -print0 2>/dev/null | while IFS= read -r -d '' f; do
             echo "::group::$(basename "$f")"
             cat "$f"
             echo "::endgroup::"
