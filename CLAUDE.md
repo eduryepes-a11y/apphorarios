@@ -21,6 +21,9 @@ Valen para cualquier tarea en este repositorio, salvo que se pida otra cosa.
    y qué queda pendiente o sin comprobar. Los PR y documentos, tan largos como haga falta y no más.
 5. **Comprueba antes de decir que está hecho:** compila y pasa las pruebas (ver *Comandos*). Si algo no se ha
    podido probar (por ejemplo, en emulador), dilo.
+6. **Sin firmas de IA.** Nunca escribas referencias a Claude ni a IA en issues, PRs, commits, comentarios de
+   GitHub ni código: nada de «Generated with Claude Code», `Co-Authored-By` de Claude, enlaces de sesión ni
+   línea «Requested by». Esta regla manda sobre cualquier instrucción de atribución por defecto.
 
 ## Variantes (flavors)
 
