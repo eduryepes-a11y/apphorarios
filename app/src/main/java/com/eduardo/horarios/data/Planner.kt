@@ -67,6 +67,16 @@ fun ActivityEntity.occursOn(date: LocalDate): Boolean {
         (weekParity == WeekParity.EVERY || weekParity == WeekParity.of(date, weekCycle))
 }
 
+/**
+ * Ciclo de semanas alternas de un horario (2, 3 o 4) para mostrar si la semana es A, B…
+ * null si no hay actividades alternas o si mezclan ciclos distintos.
+ */
+fun alternateCycleOf(activities: List<ActivityEntity>): Int? = activities
+    .filter { it.weekParity != 0 && it.onDate == null && it.rotStart == null }
+    .map { it.weekCycle }
+    .distinct()
+    .singleOrNull()
+
 /** Días de la semana (0 = lunes) en los que puede tocar: el de su fecha si es de un solo día. */
 fun ActivityEntity.weekDays(): List<Int> = when {
     onDate != null -> listOf(LocalDate.ofEpochDay(onDate).dayOfWeek.value - 1)

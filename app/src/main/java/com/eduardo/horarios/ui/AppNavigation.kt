@@ -25,6 +25,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -40,6 +43,7 @@ import com.eduardo.horarios.ui.backup.ImportHandler
 import com.eduardo.horarios.ui.editor.BulkAddScreen
 import com.eduardo.horarios.ui.editor.EditorScreen
 import com.eduardo.horarios.ui.home.DaySelection
+import com.eduardo.horarios.ui.home.MonthScreen
 import com.eduardo.horarios.ui.home.TodayScreen
 import com.eduardo.horarios.ui.home.WeekScreen
 import com.eduardo.horarios.ui.onboarding.OnboardingScreen
@@ -138,11 +142,21 @@ fun AppNavigation(showOnboarding: Boolean) {
                 enterTransition = { fadeIn(tween(ANIM)) },
                 exitTransition = { fadeOut(tween(ANIM / 2)) },
             ) {
-                WeekScreen(
-                    onOpenDay = { nav.goToTab(Tab.TODAY.route) },
-                    onAddActivity = { _ -> nav.addActivityForSelectedDay() },
-                    onEditActivity = { id -> nav.navigate("editor?activityId=$id") },
-                )
+                // Semana o Mes: se recuerda al cambiar de pestaña y al girar el móvil
+                var month by rememberSaveable { mutableStateOf(false) }
+                if (month) {
+                    MonthScreen(
+                        onOpenDay = { nav.goToTab(Tab.TODAY.route) },
+                        onShowWeek = { month = false },
+                    )
+                } else {
+                    WeekScreen(
+                        onOpenDay = { nav.goToTab(Tab.TODAY.route) },
+                        onAddActivity = { _ -> nav.addActivityForSelectedDay() },
+                        onEditActivity = { id -> nav.navigate("editor?activityId=$id") },
+                        onShowMonth = { month = true },
+                    )
+                }
             }
             composable(
                 Tab.SCHEDULES.route,

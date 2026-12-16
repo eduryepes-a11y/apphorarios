@@ -100,6 +100,9 @@ class HorariosRepository(
     /** Para que dos toques seguidos no creen un horario de más sin Pro. */
     private val createMutex = Mutex()
 
+    /** Actividades de todos los horarios. */
+    val allActivities: Flow<List<ActivityEntity>> = activityDao.observeAll()
+
     val activityCounts: Flow<Map<Long, Int>> =
         activityDao.observeCounts().map { list -> list.associate { it.scheduleId to it.count } }
 
@@ -117,6 +120,9 @@ class HorariosRepository(
     fun overridesBetween(fromDay: Long, toDay: Long): Flow<List<OverrideEntity>> = activeSchedule.flatMapLatest { s ->
         if (s == null) flowOf(emptyList()) else overrideDao.observeRange(s.id, fromDay, toDay)
     }
+
+    /** Cambios puntuales de todos los horarios entre dos días (para la vista Mes, con fechas automáticas). */
+    fun allOverridesBetween(fromDay: Long, toDay: Long): Flow<List<OverrideEntity>> = overrideDao.observeRangeAll(fromDay, toDay)
 
     suspend fun getOverrides(fromDay: Long, toDay: Long): List<OverrideEntity> =
         scheduleDao.getActive()?.let { overrideDao.getRange(it.id, fromDay, toDay) } ?: emptyList()
@@ -258,7 +264,7 @@ class HorariosRepository(
     // ---------- Fechas automáticas ----------
 
     /** Horario «de siempre» al que se vuelve cuando termina un periodo con fechas. */
-    private fun savedBaseId(): Long? =
+    fun savedBaseId(): Long? =
         if (switchPrefs.contains(KEY_BASE_ID)) switchPrefs.getLong(KEY_BASE_ID, 0) else null
 
     private suspend fun applySwitch(d: SwitchDecision, today: Long) {

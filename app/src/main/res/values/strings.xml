@@ -250,6 +250,11 @@
     <string name="this_week">Esta semana</string>
     <string name="today">Hoy</string>
     <string name="week_hint">Toca un día para verlo en detalle o una actividad para ver sus opciones.</string>
+    <string name="view_month">Mes</string>
+    <string name="previous_month">Mes anterior</string>
+    <string name="next_month">Mes siguiente</string>
+    <string name="month_day_off">Libre</string>
+    <string name="month_hint">Aquí solo sale lo que cambia: lo de un solo día, los turnos, los cambios de un día y los días libres. Lo fijo de cada semana está en Semana. Toca un día para verlo entero.</string>
     <string name="mark_day_off">Marcar como día libre</string>
     <string name="remove_day_off">Quitar día libre</string>
     <string name="day_off_title">Día libre 🌴</string>

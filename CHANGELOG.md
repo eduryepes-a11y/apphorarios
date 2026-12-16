@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+### Añadido
+- Vista de mes dentro de Semana: el mes de un vistazo con lo que se sale de la semana normal (actividades de un día, turnos, cambios de un día, días libres y horarios con fechas automáticas). Tocar un día lo abre en Hoy.
 
 ## [1.9.0] - 2026-12-08
 ### Añadido
