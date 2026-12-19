@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+
+## [1.10.0] - 2026-12-16
 ### Añadido
 - Vista de mes dentro de Semana: el mes de un vistazo con lo que se sale de la semana normal (actividades de un día, turnos, cambios de un día, días libres y horarios con fechas automáticas). Tocar un día lo abre en Hoy.
 
@@ -123,7 +125,8 @@ Las notas completas, en español e inglés, están en cada [Release](https://git
 ### Añadido
 - Primera versión: varios horarios, avisos, vista día y semana, y widget.
 
-[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.9.0...HEAD
+[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.10.0
 [1.9.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.9.0
 [1.8.2]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.2
 [1.8.1]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.1
