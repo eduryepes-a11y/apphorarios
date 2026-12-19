@@ -20,19 +20,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Variante Google Play: suscripción mensual «Horarios Pro».
- * El precio (1,49 €/mes) y la prueba de 7 días se configuran en Play Console, en la suscripción
- * [PRODUCT_ID] (plan base mensual + oferta de prueba gratis). Aquí solo se lee lo que diga Google.
+ * Variante Google Play: «Horaria Pro» de pago único (Pro para siempre).
+ * El precio (4,99 €) se configura en Play Console, en el producto único [PRODUCT_ID]. Aquí solo se lee
+ * lo que diga Google. La suscripción mensual de antes ([LEGACY_SUBSCRIPTION_ID]) también da Pro, por si
+ * a alguien le queda una activa.
  *
- * - Al abrir la app y al volver a ella se consulta si hay suscripción activa ([refresh]).
+ * - Al abrir la app y al volver a ella se consulta si hay compra de Pro ([refresh]).
  * - Si Google Play no contesta, se mantiene lo último que se supo (no se bloquea a quien paga).
  * - Las compras se confirman (acknowledge): si no, Google las devuelve a los 3 días.
  *
  * Usa Play Billing Library 8 con las funciones de siempre (con «listener»), sin extensiones de Kotlin.
  */
 object ProBilling : PurchasesUpdatedListener {
-    /** Id de la suscripción en Play Console. */
-    const val PRODUCT_ID = "horarios_pro"
+    /** Id del producto único en Play Console. */
+    const val PRODUCT_ID = "horaria_pro_lifetime"
+    /** Suscripción mensual de antes: ya no se vende, pero si alguien la tiene activa sigue dando Pro. */
+    const val LEGACY_SUBSCRIPTION_ID = "horarios_pro"
+    private val PRO_PRODUCTS = setOf(PRODUCT_ID, LEGACY_SUBSCRIPTION_ID)
     const val canPurchase = true
     private const val TAG = "HorariosPro"
 
@@ -84,31 +88,31 @@ object ProBilling : PurchasesUpdatedListener {
         })
     }
 
-    /** Vuelve a comprobar la suscripción y el precio (al abrir la app o volver a ella). */
+    /** Vuelve a comprobar la compra y el precio (al abrir la app o volver a ella). */
     fun refresh() {
         val c = client ?: return
         if (!c.isReady) {
             connect()
             return
         }
-        // 1. ¿Hay suscripción activa?
-        c.queryPurchasesAsync(
-            QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
-        ) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                handle(purchases)
-            } else {
-                // Sin respuesta fiable: se mantiene lo último que se supo
-                Log.w(TAG, "No se pudo consultar la suscripción: ${result.responseCode} ${result.debugMessage}")
+        // 1. ¿Hay compra de Pro? El pago único y, por si acaso, la suscripción de antes
+        queryPurchases(c, BillingClient.ProductType.INAPP) { inapp ->
+            queryPurchases(c, BillingClient.ProductType.SUBS) { subs ->
+                when {
+                    inapp == null -> Unit // sin respuesta fiable: se mantiene lo último que se supo
+                    subs != null -> handle(inapp + subs)
+                    // Si falla la de suscripciones, basta con que el pago único dé Pro
+                    ProRules.isEntitled(info(inapp), PRO_PRODUCTS) -> handle(inapp)
+                }
             }
         }
-        // 2. Precio y prueba gratis, para la hoja de Pro
+        // 2. Precio, para la hoja de Pro
         c.queryProductDetailsAsync(
             QueryProductDetailsParams.newBuilder().setProductList(
                 listOf(
                     QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(PRODUCT_ID)
-                        .setProductType(BillingClient.ProductType.SUBS)
+                        .setProductType(BillingClient.ProductType.INAPP)
                         .build()
                 )
             ).build()
@@ -116,37 +120,33 @@ object ProBilling : PurchasesUpdatedListener {
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 val d = queryResult.productDetailsList.firstOrNull { it.productId == PRODUCT_ID }
                 details = d
-                _offer.value = d?.let(::toOffer)
-                if (d == null) Log.w(TAG, "La suscripción $PRODUCT_ID no está en Play Console (o no está activa)")
+                _offer.value = d?.oneTimePurchaseOfferDetails?.let { ProOffer(price = it.formattedPrice) }
+                if (d == null) Log.w(TAG, "El producto $PRODUCT_ID no está en Play Console (o no está activo)")
             }
         }
     }
 
-    /** La oferta con prueba gratis si el usuario puede usarla (Google solo devuelve las que le tocan); si no, el plan base. */
-    private fun bestOffer(d: ProductDetails): ProductDetails.SubscriptionOfferDetails? =
-        ProRules.pickOffer(d.subscriptionOfferDetails.orEmpty()) { o ->
-            o.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L }
+    /** Compras de un tipo ([type]); null si Google Play no ha dado una respuesta fiable. */
+    private fun queryPurchases(c: BillingClient, type: String, onResult: (List<Purchase>?) -> Unit) {
+        c.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { result, purchases ->
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                onResult(purchases)
+            } else {
+                Log.w(TAG, "No se pudieron consultar las compras ($type): ${result.responseCode} ${result.debugMessage}")
+                onResult(null)
+            }
         }
-
-    private fun toOffer(d: ProductDetails): ProOffer? {
-        val o = bestOffer(d) ?: return null
-        val phases = o.pricingPhases.pricingPhaseList
-        val paid = phases.lastOrNull { it.priceAmountMicros > 0 } ?: return null
-        val trial = phases.firstOrNull { it.priceAmountMicros == 0L }
-        return ProOffer(price = paid.formattedPrice, trialDays = trial?.let { ProRules.periodDays(it.billingPeriod) } ?: 0)
     }
 
     /** Abre la compra de Google Play. Devuelve false si aún no se puede (sin conexión o sin producto). */
     fun launchPurchase(activity: Activity): Boolean {
         val c = client ?: return false
         val d = details ?: return false.also { refresh() }
-        val o = bestOffer(d) ?: return false
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
                         .setProductDetails(d)
-                        .setOfferToken(o.offerToken)
                         .build()
                 )
             )
@@ -169,14 +169,8 @@ object ProBilling : PurchasesUpdatedListener {
 
     private fun handle(purchases: List<Purchase>) {
         val c = client ?: return
-        val info = purchases.map {
-            ProRules.PurchaseInfo(
-                products = it.products,
-                purchased = it.purchaseState == Purchase.PurchaseState.PURCHASED,
-                acknowledged = it.isAcknowledged,
-            )
-        }
-        for (i in ProRules.needsAcknowledge(info, PRODUCT_ID)) {
+        val info = info(purchases)
+        for (i in ProRules.needsAcknowledge(info, PRO_PRODUCTS)) {
             c.acknowledgePurchase(
                 AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchases[i].purchaseToken).build()
             ) { r ->
@@ -185,7 +179,7 @@ object ProBilling : PurchasesUpdatedListener {
                 }
             }
         }
-        val entitled = ProRules.isEntitled(info, PRODUCT_ID)
+        val entitled = ProRules.isEntitled(info, PRO_PRODUCTS)
         val state = Pro.state.value
         when {
             entitled -> {
@@ -210,7 +204,11 @@ object ProBilling : PurchasesUpdatedListener {
         }
     }
 
-    /** Página de Google Play para gestionar o cancelar la suscripción. */
-    fun manageUrl(context: Context): String? =
-        "https://play.google.com/store/account/subscriptions?sku=$PRODUCT_ID&package=${context.packageName}"
+    private fun info(purchases: List<Purchase>) = purchases.map {
+        ProRules.PurchaseInfo(
+            products = it.products,
+            purchased = it.purchaseState == Purchase.PurchaseState.PURCHASED,
+            acknowledged = it.isAcknowledged,
+        )
+    }
 }

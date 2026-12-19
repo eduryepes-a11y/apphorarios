@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+### Cambiado
+- Horaria Pro pasa a ser un pago único (Pro para siempre) en vez de una suscripción mensual.
 
 ## [1.10.0] - 2026-12-16
 ### Añadido

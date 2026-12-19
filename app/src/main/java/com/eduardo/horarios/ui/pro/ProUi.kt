@@ -5,8 +5,6 @@ package com.eduardo.horarios.ui.pro
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,11 +140,10 @@ fun PaywallHost() {
             )
             Spacer(Modifier.height(20.dp))
             val o = offer
-            // Condiciones bien visibles antes del botón: precio, prueba y renovación automática
+            // Condiciones bien visibles antes del botón: precio y que se paga una sola vez
             Text(
                 when {
-                    o != null && o.trialDays > 0 -> stringResource(R.string.pro_price_after_trial, o.trialDays, o.price)
-                    o != null -> stringResource(R.string.pro_price_monthly, o.price)
+                    o != null -> stringResource(R.string.pro_price_once, o.price)
                     status == StoreStatus.CONNECTING -> stringResource(R.string.pro_connecting)
                     else -> stringResource(R.string.pro_store_unavailable)
                 },
@@ -165,11 +162,7 @@ fun PaywallHost() {
                 modifier = Modifier.fillMaxWidth().height(52.dp).testTag("paywall_buy"),
             ) {
                 Text(
-                    when {
-                        o == null -> stringResource(R.string.pro_buy)
-                        o.trialDays > 0 -> stringResource(R.string.pro_try_free, o.trialDays)
-                        else -> stringResource(R.string.pro_subscribe, o.price)
-                    },
+                    if (o == null) stringResource(R.string.pro_buy) else stringResource(R.string.pro_buy_once, o.price),
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
@@ -291,14 +284,6 @@ fun FreeChoiceHandler() {
             },
             dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
         )
-    }
-}
-
-/** Abre la página de Google Play para gestionar la suscripción. */
-fun openManageSubscription(context: Context) {
-    val url = ProBilling.manageUrl(context) ?: return
-    runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Estado de Horarios Pro.
- * - [active]: hay suscripción activa (o es la versión de GitHub, que lo tiene todo).
+ * - [active]: se ha comprado Pro (o es la versión de GitHub, que lo tiene todo).
  * - [known]: ya se sabe de verdad (respuesta de Google Play o guardado de antes). Mientras no se
  *   sabe, no se bloquea ni se pide elegir horarios, para no molestar a quien sí paga.
  */
@@ -40,7 +40,7 @@ object Pro {
         ProBilling.init(context.applicationContext)
     }
 
-    /** Lo llama la tienda cuando sabe si hay suscripción. */
+    /** Lo llama la tienda cuando sabe si se ha comprado Pro. */
     fun update(context: Context, active: Boolean) {
         if (testOverride != null) return
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -59,8 +59,8 @@ object Pro {
     }
 }
 
-/** Precio de Pro tal y como lo da Google Play («1,49 €») y días de prueba gratis (0 si no hay). */
-data class ProOffer(val price: String, val trialDays: Int)
+/** Precio de Pro tal y como lo da Google Play («4,99 €»). */
+data class ProOffer(val price: String)
 
 /** Conexión con la tienda. */
 enum class StoreStatus { CONNECTING, READY, UNAVAILABLE }

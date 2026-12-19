@@ -425,10 +425,8 @@
     <string name="pro_b_colors">Todos los colores de la app</string>
     <string name="pro_free_stays">Lo gratis sigue siendo tuyo: horarios, avisos, Hoy y Semana, hecho o saltado, «Voy con retraso» y copias.</string>
     <string name="pro_buy">Hazte Pro</string>
-    <string name="pro_try_free">Prueba %1$d días gratis</string>
-    <string name="pro_subscribe">Suscribirme por %1$s al mes</string>
-    <string name="pro_price_after_trial">%1$d días gratis y después %2$s al mes, con renovación automática. Si cancelas antes de que acabe la prueba, no pagas nada. Cancela cuando quieras en Google Play.</string>
-    <string name="pro_price_monthly">%1$s al mes, con renovación automática. Cancela cuando quieras en Google Play.</string>
+    <string name="pro_buy_once">Comprar por %1$s</string>
+    <string name="pro_price_once">Pago único de %1$s. Pro para siempre, sin suscripción ni renovaciones.</string>
     <string name="pro_connecting">Conectando con Google Play…</string>
     <string name="pro_store_unavailable">Ahora no se puede conectar con Google Play. Inténtalo más tarde.</string>
     <string name="pro_not_now">Ahora no</string>
@@ -456,10 +454,10 @@
     <string name="stats_consistency_pro_text">El calendario de tus últimas 12 semanas, día a día, es de Pro.</string>
     <string name="auto_backup_folder_paused">Sin Pro, la copia solo se guarda en el móvil (no en la carpeta).</string>
     <string name="pro_active_title">Horaria Pro activo</string>
-    <string name="pro_active_text">Gracias por apoyar la app. Toca para gestionar la suscripción.</string>
+    <string name="pro_active_text">Gracias por apoyar la app.</string>
     <string name="pro_card_title">Hazte Pro</string>
     <string name="pro_card_text">Semanas alternas, turnos, horarios ilimitados y más.</string>
-    <string name="pro_restore">Ya pago</string>
+    <string name="pro_restore">Ya lo compré</string>
     <string-array name="days_short">
         <item>L</item>
         <item>M</item>
