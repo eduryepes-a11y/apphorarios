@@ -28,7 +28,7 @@ La versión de GitHub avisa sola cuando hay una nueva y se actualiza con un toqu
 | Variante | Dónde se publica | Paquete | Particularidades |
 |---|---|---|---|
 | `github` | APK en Releases | `com.eduardo.horarios` | Autoactualización; todo desbloqueado |
-| `play` | Google Play | `com.grullastudio.horaria` | Sin autoactualizador; suscripción Horaria Pro |
+| `play` | Google Play | `com.grullastudio.horaria` | Sin autoactualizador; Horaria Pro de pago único |
 
 ## Estructura
 

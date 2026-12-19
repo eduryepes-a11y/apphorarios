@@ -18,6 +18,4 @@ object ProBilling {
     fun refresh() = Unit
 
     fun launchPurchase(activity: Activity): Boolean = false
-
-    fun manageUrl(context: Context): String? = null
 }

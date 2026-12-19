@@ -73,7 +73,6 @@ import com.eduardo.horarios.pro.PaywallReason
 import com.eduardo.horarios.pro.Pro
 import com.eduardo.horarios.pro.ProBilling
 import com.eduardo.horarios.pro.ProRules
-import com.eduardo.horarios.ui.pro.openManageSubscription
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -691,12 +690,12 @@ private fun backupDateLabel(context: Context, file: File): String {
 private fun folderLabel(uri: Uri): String =
     runCatching { DocumentsContract.getTreeDocumentId(uri).substringAfter(':').ifBlank { "/" } }.getOrDefault(uri.lastPathSegment ?: "")
 
-/** Tarjeta de Horarios Pro en Ajustes: estado y botón para suscribirse o gestionar la suscripción. */
+/** Tarjeta de Horarios Pro en Ajustes: estado y, sin Pro, botón para comprarlo. */
 @Composable
 private fun ProCard(isPro: Boolean) {
-    val context = LocalContext.current
     Surface(
-        onClick = { if (isPro) openManageSubscription(context) else Paywall.show(PaywallReason.GENERAL) },
+        onClick = { Paywall.show(PaywallReason.GENERAL) },
+        enabled = !isPro,
         color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth().testTag("pro_card"),
@@ -715,7 +714,7 @@ private fun ProCard(isPro: Boolean) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+            if (!isPro) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
         }
     }
 }

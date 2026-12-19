@@ -424,10 +424,8 @@
     <string name="pro_b_colors">All app colors</string>
     <string name="pro_free_stays">The free part stays yours: schedules, reminders, Today and Week, done or skipped, “Running late” and backups.</string>
     <string name="pro_buy">Go Pro</string>
-    <string name="pro_try_free">Try %1$d days free</string>
-    <string name="pro_subscribe">Subscribe for %1$s a month</string>
-    <string name="pro_price_after_trial">%1$d days free, then %2$s a month, renewing automatically. Cancel before the trial ends and you pay nothing. Cancel anytime in Google Play.</string>
-    <string name="pro_price_monthly">%1$s a month, renewing automatically. Cancel anytime in Google Play.</string>
+    <string name="pro_buy_once">Buy for %1$s</string>
+    <string name="pro_price_once">One-time payment of %1$s. Pro forever, no subscription or renewals.</string>
     <string name="pro_connecting">Connecting to Google Play…</string>
     <string name="pro_store_unavailable">Can’t connect to Google Play right now. Please try again later.</string>
     <string name="pro_not_now">Not now</string>
@@ -455,10 +453,10 @@
     <string name="stats_consistency_pro_text">The day-by-day calendar of your last 12 weeks is Pro.</string>
     <string name="auto_backup_folder_paused">Without Pro, the backup is only saved on your phone (not in the folder).</string>
     <string name="pro_active_title">Horaria Pro active</string>
-    <string name="pro_active_text">Thanks for supporting the app. Tap to manage your subscription.</string>
+    <string name="pro_active_text">Thanks for supporting the app.</string>
     <string name="pro_card_title">Go Pro</string>
     <string name="pro_card_text">Alternate weeks, shifts, unlimited schedules and more.</string>
-    <string name="pro_restore">I already pay</string>
+    <string name="pro_restore">I already bought it</string>
     <string-array name="days_short">
         <item>M</item>
         <item>T</item>
