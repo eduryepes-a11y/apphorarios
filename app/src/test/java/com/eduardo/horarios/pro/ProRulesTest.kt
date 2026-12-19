@@ -135,19 +135,20 @@ class ProRulesTest {
 
     @Test
     fun onlyPaidPurchasesOfOurProductGivePro() {
-        val id = setOf("horaria_pro_lifetime", "horarios_pro")
+        val id = "horaria_pro_lifetime"
+        val ids = setOf(id, "horarios_pro")
         val paid = ProRules.PurchaseInfo(listOf(id), purchased = true, acknowledged = true)
         val pending = ProRules.PurchaseInfo(listOf(id), purchased = false, acknowledged = false)
         val other = ProRules.PurchaseInfo(listOf("otra_app"), purchased = true, acknowledged = false)
-        assertTrue(ProRules.isEntitled(listOf(paid), id))
-        assertFalse(ProRules.isEntitled(emptyList(), id))
+        assertTrue(ProRules.isEntitled(listOf(paid), ids))
+        assertFalse(ProRules.isEntitled(emptyList(), ids))
         // Un pago pendiente (por ejemplo, en efectivo) todavía no da Pro
-        assertFalse(ProRules.isEntitled(listOf(pending), id))
-        assertFalse(ProRules.isEntitled(listOf(other), id))
-        assertTrue(ProRules.isEntitled(listOf(pending, paid), id))
+        assertFalse(ProRules.isEntitled(listOf(pending), ids))
+        assertFalse(ProRules.isEntitled(listOf(other), ids))
+        assertTrue(ProRules.isEntitled(listOf(pending, paid), ids))
         // El pago único y la suscripción de antes dan Pro los dos
         val oldSub = ProRules.PurchaseInfo(listOf("horarios_pro"), purchased = true, acknowledged = true)
-        assertTrue(ProRules.isEntitled(listOf(oldSub), id))
+        assertTrue(ProRules.isEntitled(listOf(oldSub), ids))
     }
 
     @Test
