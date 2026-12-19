@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 Las notas completas, en español e inglés, están en cada [Release](https://github.com/eduryepes-a11y/apphorarios/releases).
 
 ## [Sin publicar]
+
+## [1.11.0] - 2026-12-19
 ### Cambiado
 - Horaria Pro pasa a ser un pago único (Pro para siempre) en vez de una suscripción mensual.
 
@@ -127,7 +129,8 @@ Las notas completas, en español e inglés, están en cada [Release](https://git
 ### Añadido
 - Primera versión: varios horarios, avisos, vista día y semana, y widget.
 
-[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.10.0...HEAD
+[Sin publicar]: https://github.com/eduryepes-a11y/apphorarios/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.11.0
 [1.10.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.10.0
 [1.9.0]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.9.0
 [1.8.2]: https://github.com/eduryepes-a11y/apphorarios/releases/tag/v1.8.2
